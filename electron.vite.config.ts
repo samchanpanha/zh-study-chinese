@@ -27,7 +27,8 @@ export default defineConfig({
     resolve: {
       alias: {
         '@': resolve('src'),
-        '@shared': resolve('shared')
+        '@shared': resolve('shared'),
+        '@web-bridge': resolve('src/web/ipc-desktop-noop.ts')
       }
     },
     build: {

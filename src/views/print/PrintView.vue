@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import * as pdfjsLib from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -40,8 +40,11 @@ import PrintPaper from './PrintPaper.vue'
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
 const route = useRoute()
+const router = useRouter()
 const token = typeof route.query.token === 'string' ? route.query.token : ''
 const preview = route.query.preview === '1'
+const autoPrint = route.query.autoprint === '1'
+const isDesktop = typeof window !== 'undefined' && Boolean(window.studyAPI)
 
 const doc = ref<PrintDocument | null>(null)
 const loading = ref(true)
@@ -144,6 +147,10 @@ async function save(): Promise<void> {
 }
 
 function close(): void {
+  if (!isDesktop && !window.opener && window.history.length > 1) {
+    router.back()
+    return
+  }
   window.close()
 }
 
@@ -167,7 +174,11 @@ onMounted(async () => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     })
     await printApi.ready(token)
-    void loadPdfPreview()
+    if (isDesktop) {
+      void loadPdfPreview()
+    } else if (autoPrint) {
+      window.setTimeout(() => window.print(), 150)
+    }
   } catch (cause) {
     loading.value = false
     error.value = cause instanceof Error ? cause.message : '打印页面加载失败'

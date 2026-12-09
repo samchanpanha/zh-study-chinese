@@ -166,8 +166,13 @@ function goNext(): void {
 }
 
 async function load(): Promise<void> {
-  await auth.loadUsers()
-  if (auth.isLoggedIn) goNext()
+  errorMessage.value = ''
+  try {
+    await auth.loadUsers()
+    if (auth.isLoggedIn) goNext()
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : t.common.status.error
+  }
 }
 
 function openCreate(): void {

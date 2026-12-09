@@ -9,6 +9,7 @@
     "dev": "node scripts/ensure-bank.cjs && node scripts/ensure-asr.cjs && electron-vite dev",
     "dev:debug": "node scripts/ensure-bank.cjs && node scripts/ensure-asr.cjs && electron-vite dev -- --remote-debugging-port=9222",
     "build": "node scripts/ensure-bank.cjs && node scripts/ensure-asr.cjs && electron-vite build",
+    "build:web": "node scripts/ensure-bank.cjs && vite build --config vite.config.web.ts && node scripts/build-web-assets.cjs",
     "asr:fetch": "node scripts/ensure-asr.cjs",
     "audio:build": "esbuild scripts/build-audio.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --external:msedge-tts --outfile=.tmp/build-audio.cjs && node scripts/run-electron-node.cjs .tmp/build-audio.cjs",
     "start": "electron-vite preview",
@@ -43,6 +44,7 @@
     "node-emoji": "^2.2.0",
     "pdfjs-dist": "^4.10.38",
     "sherpa-onnx-node": "^1.13.8",
+    "sql.js": "^1.17.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -51,6 +53,7 @@
     "@primevue/themes": "^4.3.4",
     "@types/better-sqlite3": "^9.6.0",
     "@types/papaparse": "^5.5.2",
+    "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-vue": "^5.2.1",
     "electron": "^44.9.0",
     "electron-builder": "^26.0.12",

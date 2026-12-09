@@ -1,6 +1,6 @@
 {
-  "buildCommand": "npm run build",
   "installCommand": "npm install --ignore-scripts",
-  "outputDirectory": "out/renderer",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist",
   "nodeVersion": "22.11.0"
 }
