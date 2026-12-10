@@ -65,7 +65,7 @@
             <i :class="styleOf(subject.name).icon" />
           </span>
           <span class="subject-info">
-            <strong>{{ subject.name }}</strong>
+            <strong>{{ subjectLabel(subject.name) }}</strong>
             <small>
               {{
                 subjectCounts[subject.id]
@@ -195,7 +195,7 @@ import Button from 'primevue/button'
 import { contentApi, examApi, practiceApi, questionApi, statsApi, wrongApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
-import { SUBJECT_STYLE } from '@shared/constants'
+import { SUBJECT_STYLE, subjectLabel } from '@shared/constants'
 import IncentivePanel from '@/components/incentive/IncentivePanel.vue'
 import type { HistoryItem, StatsOverview, Subject } from '@shared/types'
 

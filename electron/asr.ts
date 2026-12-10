@@ -49,12 +49,12 @@ export function isAsrAvailable(): boolean {
 
 async function getRecognizer(): Promise<OfflineRecognizerType> {
   if (recognizer) return recognizer
-  if (initFailed) throw new Error('本地语音识别初始化失败')
+  if (initFailed) throw new Error('Failed to initialize local speech recognition')
   if (recognizerPromise) return recognizerPromise
 
   const dir = modelDir()
   const model = modelFile(dir)
-  if (!model || !existsSync(join(dir, 'tokens.txt'))) throw new Error('本地语音识别模型未安装')
+  if (!model || !existsSync(join(dir, 'tokens.txt'))) throw new Error('Local speech recognition model is not installed')
 
   const { OfflineRecognizer } = loadSherpa()
   const config: OfflineRecognizerConfig = {

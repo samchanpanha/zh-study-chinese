@@ -24,7 +24,7 @@
 
     <div v-if="!customSummary" class="availability">
       <span class="num">{{ availability }}</span>
-      <span>{{ t.common.units.question }}{{ t.common.availableText }}</span>
+      <span>{{ t.common.units.question }} {{ t.common.availableText }}</span>
     </div>
 
     <Button

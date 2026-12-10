@@ -19,7 +19,7 @@
       :correct-answer="correctAnswer"
       @update:model-value="onUpdate"
     />
-    <p v-else class="no-renderer">该题型请在打印卷中使用（看拼音写词语）。</p>
+    <p v-else class="no-renderer">Use this question type in a printed worksheet (Write Words from Pinyin).</p>
   </div>
 </template>
 

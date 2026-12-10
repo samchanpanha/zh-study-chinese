@@ -66,7 +66,7 @@ export function savePrintTemplate(input: {
     name: input.name,
     subjectId: input.subjectId,
     grade: input.grade,
-    createdAt: new Date().toLocaleString('zh-CN', { hour12: false })
+    createdAt: new Date().toLocaleString('en-US', { hour12: false })
   }
 }
 

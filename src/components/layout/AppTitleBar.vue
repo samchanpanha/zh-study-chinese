@@ -15,17 +15,17 @@
           @click="theme.setAccent(option.color)"
         />
       </div>
-      <button class="icon" :title="theme.isDark ? '切换浅色' : '切换深色'" @click="theme.toggleMode">
+      <button class="icon" :title="theme.isDark ? 'Switch to Light' : 'Switch to Dark'" @click="theme.toggleMode">
         <i :class="theme.isDark ? 'pi pi-sun' : 'pi pi-moon'" />
       </button>
       <div v-if="hasDesktopWindow" class="window-controls">
-        <button class="icon" title="最小化" @click="onMinimize">
+        <button class="icon" title="Minimize" @click="onMinimize">
           <i class="pi pi-window-minimize" />
         </button>
-        <button class="icon" :title="isMaximized ? '还原' : '最大化'" @click="onToggleMaximize">
+        <button class="icon" :title="isMaximized ? 'Restore' : 'Maximize'" @click="onToggleMaximize">
           <i :class="isMaximized ? 'pi pi-window-maximize' : 'pi pi-stop'" />
         </button>
-        <button class="icon close" title="关闭" @click="onClose">
+        <button class="icon close" title="Close" @click="onClose">
           <i class="pi pi-times" />
         </button>
       </div>

@@ -12,7 +12,7 @@
         <span>{{ t.admin.formSubject }}</span>
         <Select
           v-model="form.subjectId"
-          :options="subjects"
+          :options="subjectOptions"
           option-label="name"
           option-value="id"
           :placeholder="t.admin.formSubject"
@@ -103,7 +103,7 @@ import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { contentApi, questionApi } from '@/api'
 import { t } from '@/i18n'
-import { ALL_TYPES, GRADE_LABEL } from '@shared/constants'
+import { ALL_TYPES, GRADE_LABEL, subjectLabel } from '@shared/constants'
 import type {
   KnowledgePoint,
   NewQuestion,
@@ -150,6 +150,9 @@ const saving = ref(false)
 const knowledgeTree = ref<KnowledgePoint[]>([])
 const form = reactive<QuestionForm>(createEmptyForm())
 
+const subjectOptions = computed(() =>
+  props.subjects.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const gradeOptions = [1, 2, 3, 4, 5, 6].map((value) => ({ label: GRADE_LABEL(value), value }))
 const typeOptions = ALL_TYPES.filter((value) => value !== 'pinyin_word').map((value) => ({
   label: t.common.questionTypes[value],

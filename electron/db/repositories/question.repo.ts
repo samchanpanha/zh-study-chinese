@@ -199,7 +199,7 @@ export function createQuestion(input: NewQuestion): Question {
   const subject = db.prepare('SELECT stage FROM bank.subject WHERE id = ?').get(input.subjectId) as
     | { stage: string }
     | undefined
-  if (!subject) throw new Error('学科不存在')
+  if (!subject) throw new Error('Subject not found')
 
   const result = db
     .prepare(
@@ -218,7 +218,7 @@ export function createQuestion(input: NewQuestion): Question {
       JSON.stringify(input.answer),
       input.solution ?? null,
       input.score ?? 2,
-      input.source ?? '手动录入',
+      input.source ?? 'Manual entry',
       fingerprint
     )
   return getQuestion(Number(result.lastInsertRowid))!
@@ -229,7 +229,7 @@ export function updateQuestion(id: number, input: NewQuestion): Question {
   const subject = db.prepare('SELECT stage FROM bank.subject WHERE id = ?').get(input.subjectId) as
     | { stage: string }
     | undefined
-  if (!subject) throw new Error('学科不存在')
+  if (!subject) throw new Error('Subject not found')
 
   const fingerprint = fingerprintOf({
     subjectId: input.subjectId,
@@ -256,7 +256,7 @@ export function updateQuestion(id: number, input: NewQuestion): Question {
     JSON.stringify(input.answer),
     input.solution ?? null,
     input.score ?? 2,
-    input.source ?? '手动录入',
+    input.source ?? 'Manual entry',
     fingerprint,
     id
   )

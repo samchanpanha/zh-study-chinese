@@ -11,12 +11,12 @@ export interface AccentOption {
 }
 
 export const ACCENT_OPTIONS: readonly AccentOption[] = [
-  { key: 'ink', label: '墨黑', color: '#18181b' },
-  { key: 'blue', label: '靛蓝', color: '#2563eb' },
-  { key: 'green', label: '墨绿', color: '#059669' },
-  { key: 'amber', label: '琥珀', color: '#d97706' },
-  { key: 'rose', label: '朱砂', color: '#dc2626' },
-  { key: 'violet', label: '紫', color: '#7c3aed' }
+  { key: 'ink', label: 'Ink Black', color: '#18181b' },
+  { key: 'blue', label: 'Indigo', color: '#2563eb' },
+  { key: 'green', label: 'Forest Green', color: '#059669' },
+  { key: 'amber', label: 'Amber', color: '#d97706' },
+  { key: 'rose', label: 'Vermilion', color: '#dc2626' },
+  { key: 'violet', label: 'Violet', color: '#7c3aed' }
 ] as const
 
 const MODE_KEY = 'study.themeMode'

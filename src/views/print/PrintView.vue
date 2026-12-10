@@ -1,23 +1,23 @@
 <template>
   <div class="print-root" :class="{ 'is-plain': !preview }">
     <div v-if="preview" class="preview-toolbar">
-      <strong>打印预览</strong>
-      <span class="grow">{{ doc ? `${doc.title} · ${doc.meta.questionCount} 题` : '' }}</span>
-      <Button label="保存 PDF" size="small" :loading="busy" @click="save" />
-      <Button label="关闭" size="small" text @click="close" />
+      <strong>Print Preview</strong>
+      <span class="grow">{{ doc ? `${doc.title} · ${doc.meta.questionCount} questions` : '' }}</span>
+      <Button label="Save PDF" size="small" :loading="busy" @click="save" />
+      <Button label="Close" size="small" text @click="close" />
     </div>
     <p v-if="preview && message" class="preview-message" :class="{ 'is-error': isError }">
       {{ message }}
     </p>
-    <p v-if="preview && pdfLoading" class="pdf-loading">正在生成分页预览…</p>
+    <p v-if="preview && pdfLoading" class="pdf-loading">Generating page preview…</p>
 
-    <div v-if="loading" class="print-loading">正在生成打印页面…</div>
+    <div v-if="loading" class="print-loading">Generating print pages…</div>
     <div v-else-if="error" class="print-error">{{ error }}</div>
     <template v-else-if="doc">
       <div v-if="preview && pdfPages.length > 0" class="pdf-pages" :style="{ zoom: scale }">
         <figure v-for="page in pdfPages" :key="page.no" class="pdf-page">
-          <img :src="page.url" :alt="`第 ${page.no} 页`" :style="{ width: `${page.widthMm}mm` }">
-          <figcaption>第 {{ page.no }} 页 / 共 {{ pdfPages.length }} 页</figcaption>
+          <img :src="page.url" :alt="`Page ${page.no}`" :style="{ width: `${page.widthMm}mm` }">
+          <figcaption>Page {{ page.no }} / {{ pdfPages.length }}</figcaption>
         </figure>
       </div>
       <div v-show="!preview || pdfPages.length === 0" class="paper-shell" :style="shellStyle">
@@ -89,7 +89,7 @@ function updateScale(): void {
 
 function notifyError(cause: unknown): void {
   isError.value = true
-  message.value = cause instanceof Error ? cause.message : '打印失败，请重试'
+  message.value = cause instanceof Error ? cause.message : 'Printing failed, please try again'
 }
 
 function base64ToBytes(value: string): Uint8Array {
@@ -114,7 +114,7 @@ async function loadPdfPreview(): Promise<void> {
       canvas.width = Math.ceil(viewport.width)
       canvas.height = Math.ceil(viewport.height)
       const context = canvas.getContext('2d')
-      if (!context) throw new Error('无法创建预览画布')
+      if (!context) throw new Error('Cannot create the preview canvas')
       await page.render({ canvasContext: context, viewport }).promise
       pages.push({
         no: index,
@@ -125,7 +125,7 @@ async function loadPdfPreview(): Promise<void> {
     pdfPages.value = pages
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '分页预览生成失败'
+    message.value = cause instanceof Error ? cause.message : 'Failed to generate the page preview'
   } finally {
     pdfLoading.value = false
   }
@@ -138,7 +138,7 @@ async function save(): Promise<void> {
   message.value = ''
   try {
     const result = await printApi.saveJob(token)
-    if (!result.canceled) message.value = `已保存：${result.path ?? ''}`
+    if (!result.canceled) message.value = `Saved: ${result.path ?? ''}`
   } catch (cause) {
     notifyError(cause)
   } finally {
@@ -160,7 +160,7 @@ onMounted(async () => {
   document.documentElement.style.colorScheme = 'light'
   if (!token) {
     loading.value = false
-    error.value = '打印任务无效'
+    error.value = 'Invalid print job'
     return
   }
   try {
@@ -181,7 +181,7 @@ onMounted(async () => {
     }
   } catch (cause) {
     loading.value = false
-    error.value = cause instanceof Error ? cause.message : '打印页面加载失败'
+    error.value = cause instanceof Error ? cause.message : 'Failed to load the print page'
   }
 })
 

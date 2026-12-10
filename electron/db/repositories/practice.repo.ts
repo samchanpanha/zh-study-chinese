@@ -1,5 +1,5 @@
 import { getDb } from '../connection'
-import { CUSTOM_QUESTION_ID_BASE, QUESTION_TYPE_LABELS } from '../../../shared/constants'
+import { CUSTOM_QUESTION_ID_BASE, QUESTION_TYPE_LABELS, subjectLabel } from '../../../shared/constants'
 import { scoreAnswer } from '../scoring'
 import { generateCustomQuestions } from '../generators/custom'
 import { topUp } from '../generators/runtime'
@@ -112,12 +112,12 @@ function createCustomPracticeSession(
     count
   })
   if (questions.length === 0) {
-    throw new Error('当前参数无法生成题目，请放宽参数后重试')
+    throw new Error('No questions could be generated with these parameters; try widening them')
   }
 
   const db = getDb()
   const totalScore = questions.reduce((sum, item) => sum + (item.score ?? 2), 0)
-  const title = `自定义练习 · ${QUESTION_TYPE_LABELS[custom.type] ?? custom.type}`
+  const title = `Custom Practice · ${QUESTION_TYPE_LABELS[custom.type] ?? custom.type}`
   const paperResult = db
     .prepare(
       `INSERT INTO practice_paper(title, stage, grade, subject_id, type, rule, duration, total_score, payload)
@@ -169,7 +169,7 @@ function createCustomPracticeSession(
 
 export function createPracticeSession(config: PracticeConfig): PracticeSession {
   const subject = getSubject(config.subjectId)
-  if (!subject) throw new Error('学科不存在')
+  if (!subject) throw new Error('Subject not found')
   const count = Math.min(100, Math.max(1, Number(config.count) || 10))
   if (config.custom) return createCustomPracticeSession(config, subject.name, count)
 
@@ -236,16 +236,16 @@ export function createPracticeSession(config: PracticeConfig): PracticeSession {
     }
   }
 
-  if (questions.length === 0) throw new Error('题库中没有符合条件的题目，试试放宽筛选条件')
+  if (questions.length === 0) throw new Error('No questions match the filters; try widening them')
 
   const totalScore = questions.reduce((sum, item) => sum + item.score, 0)
   const titleBase =
     config.mode === 'wrong'
-      ? '错题专练'
+      ? 'Mistake Practice'
       : config.mode === 'knowledge'
-        ? '知识点练习'
-        : '随机练习'
-  const title = `${subject.name} · ${config.grade} 年级 · ${titleBase}`
+        ? 'Topic Practice'
+        : 'Random Practice'
+  const title = `${subjectLabel(subject.name)} · Grade ${config.grade} · ${titleBase}`
   const db = getDb()
 
   const create = db.transaction(() => {
@@ -314,10 +314,10 @@ export function answerPracticeQuestion(input: {
   const record = db
     .prepare("SELECT * FROM practice_record WHERE id = ? AND user_id = ? AND status = 'doing'")
     .get(input.recordId, input.userId) as RecordRow | undefined
-  if (!record) throw new Error('练习不存在或已结束')
+  if (!record) throw new Error('Practice session not found or already finished')
 
   const question = getQuestion(input.questionId)
-  if (!question) throw new Error('题目不存在')
+  if (!question) throw new Error('Question not found')
 
   const fullScore = findPaperScore('practice', input.recordId, input.questionId)
   const outcome = scoreAnswer(question.type, question.answer, input.answer, fullScore)
@@ -352,7 +352,7 @@ export function finishPractice(recordId: number, userId: number, durationSec: nu
   const record = db
     .prepare('SELECT * FROM practice_record WHERE id = ? AND user_id = ?')
     .get(recordId, userId) as RecordRow | undefined
-  if (!record) throw new Error('练习不存在')
+  if (!record) throw new Error('Practice session not found')
 
   const paper = getPracticePaper(recordId)
   const answered = new Set(getAnswers('practice', recordId).map((item) => item.questionId))
@@ -390,7 +390,7 @@ export function finishPractice(recordId: number, userId: number, durationSec: nu
   const settle = settlePractice(userId, recordId)
 
   return {
-    ...buildResult('practice', recordId, paper?.title ?? '练习', Math.round(durationSec)),
+    ...buildResult('practice', recordId, paper?.title ?? 'Practice', Math.round(durationSec)),
     growthGained: settle.gained,
     unlockedAchievements: settle.unlocked
   }
@@ -412,7 +412,7 @@ export function gradeAnswer(input: {
     .get(input.answerRecordId, input.userId) as
     | { id: number; record_id: number; record_type: string; question_id: number }
     | undefined
-  if (!row) throw new Error('答题记录不存在')
+  if (!row) throw new Error('Answer record not found')
 
   const fullScore = findPaperScore('practice', row.record_id, row.question_id)
   db.prepare('UPDATE answer_record SET is_correct = ?, score = ? WHERE id = ?').run(
@@ -448,14 +448,14 @@ export function getPracticeResult(userId: number, recordId: number): SessionResu
     .get(recordId, userId) as RecordRow | undefined
   if (!row) return null
   const paper = getPracticePaper(recordId)
-  return buildResult('practice', recordId, paper?.title ?? '练习', row.duration_sec)
+  return buildResult('practice', recordId, paper?.title ?? 'Practice', row.duration_sec)
 }
 
 export function listPracticeHistory(userId: number, limit = 20): HistoryItem[] {
   const rows = getDb()
     .prepare(
       `SELECT pr.id, pr.grade, pr.question_count, pr.correct_count, pr.duration_sec,
-              pr.started_at, pr.finished_at, COALESCE(p.title, '练习记录') AS title,
+              pr.started_at, pr.finished_at, COALESCE(p.title, 'Practice Record') AS title,
               s.name AS subject_name
        FROM practice_record pr
        LEFT JOIN practice_paper p ON p.id = pr.paper_id
@@ -517,7 +517,7 @@ export function listDoingPractices(userId: number, limit = 5): DoingPracticeItem
 
   return rows.map((row) => ({
     id: row.id,
-    title: row.title ?? '练习记录',
+    title: row.title ?? 'Practice Record',
     subjectName: row.subject_name ?? '',
     questionCount: row.question_count,
     startedAt: row.started_at,

@@ -1,8 +1,8 @@
 {
   "name": "zx-study",
-  "productName": "正贤学习平台",
+  "productName": "Zhengxian Study",
   "version": "0.1.2",
-  "description": "正贤学习平台 · 1-6 年级语文数学英语练习与考试",
+  "description": "Zhengxian Study · Chinese, Math and English practice and exams for grades 1-6",
   "main": "./out/main/index.js",
   "license": "MIT",
   "scripts": {

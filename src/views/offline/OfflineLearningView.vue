@@ -22,30 +22,30 @@
     <section v-if="tab === 'paper'" class="paper-card offline-card">
       <div class="offline-grid">
         <div class="form-col">
-          <h2 class="section-title">组卷条件</h2>
+          <h2 class="section-title">Paper Settings</h2>
 
           <div class="form-grid">
             <label class="field">
-              <span>学科</span>
+              <span>Subject</span>
               <Select
                 v-model="subjectId"
-                :options="subjects"
+                :options="subjectOptions"
                 option-label="name"
                 option-value="id"
                 size="small"
-                placeholder="选择学科"
+                placeholder="Select a subject"
               />
             </label>
             <label class="field">
-              <span>年级</span>
+              <span>Grade</span>
               <Select v-model="grade" :options="GRADE_OPTIONS" option-label="label" option-value="value" size="small" />
             </label>
             <label class="field">
-              <span>组卷方式</span>
+              <span>Paper Mode</span>
               <Select v-model="mode" :options="MODE_OPTIONS" option-label="label" option-value="value" size="small" />
             </label>
             <label v-if="mode !== 'manual'" class="field">
-              <span>题量</span>
+              <span>Question Count</span>
               <InputNumber v-model="count" size="small" :min="1" :max="100" show-buttons />
             </label>
           </div>
@@ -53,9 +53,9 @@
           <template v-if="mode === 'random'">
             <div class="field-block">
               <div class="block-head">
-                <span>题型</span>
+                <span>Question Types</span>
                 <button type="button" class="text-link" @click="toggleAllTypes">
-                  {{ allSelected ? '清空' : '全选' }}
+                  {{ allSelected ? 'Clear' : 'Select All' }}
                 </button>
               </div>
               <div class="type-grid">
@@ -67,17 +67,17 @@
             </div>
             <div class="form-grid">
               <label class="field">
-                <span>难度</span>
+                <span>Difficulty</span>
                 <Select v-model="difficulty" :options="DIFFICULTY_OPTIONS" option-label="label" option-value="value" size="small" />
               </label>
               <label class="field">
-                <span>知识点</span>
+                <span>Topics</span>
                 <MultiSelect
                   v-model="knowledgeIds"
                   :options="knowledgeOptions"
                   option-label="label"
                   option-value="value"
-                  :placeholder="knowledgeLoading ? '加载中' : '不限'"
+                  :placeholder="knowledgeLoading ? 'Loading' : 'Any'"
                   :max-selected-labels="3"
                   :selection-limit="99"
                   size="small"
@@ -90,9 +90,9 @@
           <template v-else-if="mode === 'custom'">
             <div class="field-block">
               <div class="block-head">
-                <span>生成题型</span>
+                <span>Generated Types</span>
                 <button type="button" class="text-link" @click="toggleCustomTypes">
-                  {{ allCustomSelected ? '清空' : '全选' }}
+                  {{ allCustomSelected ? 'Clear' : 'Select All' }}
                 </button>
               </div>
               <div class="type-grid">
@@ -104,13 +104,13 @@
             </div>
             <div class="form-grid">
               <label class="field">
-                <span>知识点</span>
+                <span>Topics</span>
                 <MultiSelect
                   v-model="knowledgeIds"
                   :options="knowledgeOptions"
                   option-label="label"
                   option-value="value"
-                  :placeholder="knowledgeLoading ? '加载中' : '不限'"
+                  :placeholder="knowledgeLoading ? 'Loading' : 'Any'"
                   :max-selected-labels="3"
                   :selection-limit="99"
                   size="small"
@@ -151,19 +151,19 @@
                   />
                 </label>
               </div>
-              <p v-else class="hint">该题型无需额外参数。</p>
+              <p v-else class="hint">This question type needs no extra parameters.</p>
             </div>
           </template>
 
           <template v-else>
             <p class="hint">
-              生成一张空白卷并进入编辑器，在右侧从题库挑题，或调用生成器批量加题；打印设置与正常组卷一致。
+              Create a blank paper and open the editor, then pick questions from the bank on the right or use the generator to add them in bulk. Print settings work the same as normal papers.
             </p>
           </template>
 
           <div class="actions">
             <Button
-              :label="mode === 'manual' ? '打开组卷编辑器' : '生成打印卷'"
+              :label="mode === 'manual' ? 'Open Paper Editor' : 'Generate Paper'"
               :icon="mode === 'manual' ? 'pi pi-pencil' : 'pi pi-print'"
               size="small"
               :disabled="!canGenerate"
@@ -173,137 +173,137 @@
         </div>
 
         <aside class="summary-col">
-          <h2 class="section-title">本次将生成</h2>
+          <h2 class="section-title">What Will Be Generated</h2>
           <dl class="summary">
-            <div><dt>学科</dt><dd>{{ subjectName || '未选择' }}</dd></div>
-            <div><dt>年级</dt><dd>{{ grade }} 年级</dd></div>
-            <div><dt>方式</dt><dd>{{ modeLabel }}</dd></div>
+            <div><dt>Subject</dt><dd>{{ subjectLabel(subjectName) || 'Not selected' }}</dd></div>
+            <div><dt>Grade</dt><dd>Grade {{ grade }}</dd></div>
+            <div><dt>Mode</dt><dd>{{ modeLabel }}</dd></div>
             <div v-if="mode !== 'manual'">
-              <dt>题型</dt>
+              <dt>Question Types</dt>
               <dd>{{ selectedTypeLabel }}</dd>
             </div>
-            <div v-if="mode !== 'manual'"><dt>题量</dt><dd>{{ count }} 题</dd></div>
-            <div v-if="mode !== 'manual'"><dt>预计页数</dt><dd>{{ estimatedPages }} 页左右</dd></div>
+            <div v-if="mode !== 'manual'"><dt>Question Count</dt><dd>{{ count }}</dd></div>
+            <div v-if="mode !== 'manual'"><dt>Estimated Pages</dt><dd>About {{ estimatedPages }} pages</dd></div>
           </dl>
-          <p class="hint">{{ mode === 'manual' ? '先打开空白卷，再在编辑器右侧选题或调生成器。' : '生成后可在打印设置中选择纸张、双栏、答案页、答题卡、竖式草稿区等。' }}</p>
+          <p class="hint">{{ mode === 'manual' ? 'Open a blank paper first, then choose questions or use the generator in the editor.' : 'After generating, you can set paper size, columns, answer pages, answer sheets and calculation space in Print Settings.' }}</p>
         </aside>
       </div>
     </section>
 
     <section v-else-if="tab === 'wrong'" class="paper-card offline-card">
-      <h2 class="section-title">错题卷</h2>
+      <h2 class="section-title">Mistake Paper</h2>
       <div class="form-grid narrow">
         <label class="field">
-          <span>学科</span>
+          <span>Subject</span>
           <Select v-model="wrongSubjectId" :options="wrongSubjectOptions" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>年级</span>
+          <span>Grade</span>
           <Select v-model="wrongGrade" :options="WRONG_GRADE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>掌握状态</span>
+          <span>Mastery</span>
           <Select v-model="wrongStatus" :options="WRONG_STATUS_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
       </div>
       <div class="actions">
-        <Button label="生成错题卷" icon="pi pi-print" size="small" @click="openWrong" />
+        <Button label="Generate Mistake Paper" icon="pi pi-print" size="small" @click="openWrong" />
       </div>
-      <p class="hint">按当前筛选条件导出，未掌握的错题默认排在前面。</p>
+      <p class="hint">Exports using the current filters; unmastered mistakes come first.</p>
     </section>
 
     <section v-else-if="tab === 'copybook'" class="paper-card offline-card">
-      <h2 class="section-title">语文字帖</h2>
+      <h2 class="section-title">Chinese Copybook</h2>
       <div class="form-grid narrow">
         <label class="field">
-          <span>年级</span>
+          <span>Grade</span>
           <Select v-model="copyGrade" :options="GRADE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>内容</span>
+          <span>Content</span>
           <Select v-model="copyMode" :options="COPY_MODES" option-label="label" option-value="value" size="small" />
         </label>
         <template v-if="copyMode === 'hanzi'">
           <label class="field">
-            <span>字格</span>
+            <span>Character Grid</span>
             <Select v-model="copyGrid" :options="GRID_OPTIONS" option-label="label" option-value="value" size="small" />
           </label>
           <label class="field">
-            <span>字数</span>
+            <span>Character Count</span>
             <Select v-model="copyCount" :options="COPY_COUNTS" option-label="label" option-value="value" size="small" />
           </label>
           <label class="field">
-            <span>每行字数</span>
+            <span>Characters per Row</span>
             <Select v-model="copyCharsPerRow" :options="COPY_CHARS_PER_ROW" option-label="label" option-value="value" size="small" />
           </label>
           <label class="field">
-            <span>每字格数</span>
+            <span>Cells per Character</span>
             <Select v-model="copyCellsPerChar" :options="COPY_CELLS_PER_CHAR" option-label="label" option-value="value" size="small" />
           </label>
         </template>
         <label v-else class="field">
-          <span>词语数量</span>
+          <span>Word Count</span>
           <Select v-model="copyWordCount" :options="COPY_WORD_COUNTS" option-label="label" option-value="value" size="small" />
         </label>
       </div>
       <div class="actions">
-        <Button label="生成字帖" icon="pi pi-print" size="small" @click="openCopybook" />
+        <Button label="Generate Copybook" icon="pi pi-print" size="small" @click="openCopybook" />
       </div>
       <p class="hint">
         {{
           copyMode === 'hanzi'
-            ? '默认每行两个字、每字 4 格（范字 + 描红 + 两格空练）；双栏时自动判断是否放得下。'
-            : '每行 2 个词，拼音在上、田字格在下，学生根据拼音写词语。'
+            ? 'By default 2 characters per row and 4 cells each (model + tracing + 2 blank cells); two-column layout checks whether they fit.'
+            : '2 words per row with pinyin above and a Tian grid below; students write the word from its pinyin.'
         }}
       </p>
     </section>
 
     <section v-else-if="tab === 'oral'" class="paper-card offline-card">
-      <h2 class="section-title">口算题卡</h2>
+      <h2 class="section-title">Oral Math Card</h2>
       <div class="form-grid narrow">
         <label class="field">
-          <span>年级</span>
+          <span>Grade</span>
           <Select v-model="oralGrade" :options="GRADE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>题量</span>
+          <span>Question Count</span>
           <Select v-model="oralCount" :options="ORAL_COUNTS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>数值范围</span>
+          <span>Number Range</span>
           <Select v-model="oralMax" :options="ORAL_MAX_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>运算</span>
+          <span>Operations</span>
           <Select v-model="oralOps" :options="ORAL_OPS_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
       </div>
       <div class="actions">
-        <Button label="生成口算题卡" icon="pi pi-print" size="small" @click="openOralCard" />
+        <Button label="Generate Oral Math Card" icon="pi pi-print" size="small" @click="openOralCard" />
       </div>
-      <p class="hint">整页口算，每行题数、页脚页码、答案页在打印设置里调整。</p>
+      <p class="hint">A full page of oral math; questions per row, page numbers and answer pages are set in Print Settings.</p>
     </section>
 
     <section v-else class="paper-card offline-card">
-      <h2 class="section-title">英语书写纸</h2>
+      <h2 class="section-title">English Writing Sheet</h2>
       <div class="form-grid narrow">
         <label class="field">
-          <span>年级</span>
+          <span>Grade</span>
           <Select v-model="englishGrade" :options="GRADE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>内容</span>
+          <span>Content</span>
           <Select v-model="englishMode" :options="ENGLISH_MODES" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>数量</span>
+          <span>Count</span>
           <Select v-model="englishCount" :options="ENGLISH_COUNTS" option-label="label" option-value="value" size="small" />
         </label>
       </div>
       <div class="actions">
-        <Button label="生成书写纸" icon="pi pi-print" size="small" @click="openEnglish" />
+        <Button label="Generate Writing Sheet" icon="pi pi-print" size="small" @click="openEnglish" />
       </div>
-      <p class="hint">单词：范写 + 两行空练；句子：整句范写 + 两行空练；听写：编号 + 四线三格。</p>
+      <p class="hint">Words: model + 2 blank lines; sentences: full model + 2 blank lines; dictation: numbers + four-line grid.</p>
     </section>
   </div>
 </template>
@@ -321,7 +321,7 @@ import { contentApi, questionApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePrintStore } from '@/stores/print.store'
 import { t } from '@/i18n'
-import { ALL_TYPES, GRADE_LABEL, QUESTION_TYPE_LABELS, TYPES_BY_SUBJECT } from '@shared/constants'
+import { ALL_TYPES, GRADE_LABEL, QUESTION_TYPE_LABELS, TYPES_BY_SUBJECT, subjectLabel } from '@shared/constants'
 import { QUESTION_PARAMS, defaultParams, type ParamField } from '@shared/question-params'
 import type { KnowledgePoint, QuestionType, Subject } from '@shared/types'
 import type { PrintSource } from '@shared/print'
@@ -332,91 +332,91 @@ type HanziGrid = 'tian' | 'mi' | 'huigong' | 'pinyin-tian'
 type EnglishMode = 'word' | 'sentence' | 'dictation'
 
 const TABS: Array<{ label: string; value: TabKey }> = [
-  { label: '自由组卷', value: 'paper' },
-  { label: '错题卷', value: 'wrong' },
-  { label: '文字练习', value: 'copybook' },
-  { label: '口算题卡', value: 'oral' },
-  { label: '英语书写', value: 'english' }
+  { label: 'Paper Builder', value: 'paper' },
+  { label: 'Mistake Paper', value: 'wrong' },
+  { label: 'Character Practice', value: 'copybook' },
+  { label: 'Oral Math Card', value: 'oral' },
+  { label: 'English Writing', value: 'english' }
 ]
 const MODE_OPTIONS: Array<{ label: string; value: PaperMode }> = [
-  { label: '题库抽题', value: 'random' },
-  { label: '实时生成', value: 'custom' },
-  { label: '手动组卷（空白卷）', value: 'manual' }
+  { label: 'Draw from Bank', value: 'random' },
+  { label: 'Generate Live', value: 'custom' },
+  { label: 'Manual (Blank Paper)', value: 'manual' }
 ]
 const DIFFICULTY_OPTIONS = [
-  { label: '不限', value: 0 },
-  { label: '简单', value: 1 },
-  { label: '中等', value: 2 },
-  { label: '困难', value: 3 }
+  { label: 'Any', value: 0 },
+  { label: 'Easy', value: 1 },
+  { label: 'Medium', value: 2 },
+  { label: 'Hard', value: 3 }
 ]
 const GRADE_OPTIONS = [1, 2, 3, 4, 5, 6].map((value) => ({ label: GRADE_LABEL(value), value }))
 const GRID_OPTIONS: Array<{ label: string; value: HanziGrid }> = [
-  { label: '田字格', value: 'tian' },
-  { label: '米字格', value: 'mi' },
-  { label: '回宫格', value: 'huigong' },
-  { label: '拼音田字格', value: 'pinyin-tian' }
+  { label: 'Tian Grid', value: 'tian' },
+  { label: 'Mi Grid', value: 'mi' },
+  { label: 'Hui Gong Grid', value: 'huigong' },
+  { label: 'Pinyin Tian Grid', value: 'pinyin-tian' }
 ]
 const COPY_COUNTS = [
-  { label: '10 字', value: 10 },
-  { label: '20 字', value: 20 },
-  { label: '30 字', value: 30 },
-  { label: '40 字', value: 40 }
+  { label: '10 characters', value: 10 },
+  { label: '20 characters', value: 20 },
+  { label: '30 characters', value: 30 },
+  { label: '40 characters', value: 40 }
 ]
 const COPY_CHARS_PER_ROW = [
-  { label: '每行 1 个字', value: 1 },
-  { label: '每行 2 个字', value: 2 }
+  { label: '1 per row', value: 1 },
+  { label: '2 per row', value: 2 }
 ]
 const COPY_CELLS_PER_CHAR = [
-  { label: '每字 3 格', value: 3 },
-  { label: '每字 4 格', value: 4 },
-  { label: '每字 5 格', value: 5 },
-  { label: '每字 6 格', value: 6 }
+  { label: '3 cells each', value: 3 },
+  { label: '4 cells each', value: 4 },
+  { label: '5 cells each', value: 5 },
+  { label: '6 cells each', value: 6 }
 ]
 const ENGLISH_MODES: Array<{ label: string; value: EnglishMode }> = [
-  { label: '单词书写', value: 'word' },
-  { label: '句子书写', value: 'sentence' },
-  { label: '听写纸', value: 'dictation' }
+  { label: 'Word Writing', value: 'word' },
+  { label: 'Sentence Writing', value: 'sentence' },
+  { label: 'Dictation Sheet', value: 'dictation' }
 ]
 const ENGLISH_COUNTS = [
-  { label: '6 个', value: 6 },
-  { label: '12 个', value: 12 },
-  { label: '20 个', value: 20 }
+  { label: '6', value: 6 },
+  { label: '12', value: 12 },
+  { label: '20', value: 20 }
 ]
 const COPY_MODES: Array<{ label: string; value: 'hanzi' | 'pinyin-word' }> = [
-  { label: '汉字字帖', value: 'hanzi' },
-  { label: '看拼音写词语', value: 'pinyin-word' }
+  { label: 'Character Copybook', value: 'hanzi' },
+  { label: 'Write Words from Pinyin', value: 'pinyin-word' }
 ]
 const COPY_WORD_COUNTS = [
-  { label: '10 个词', value: 10 },
-  { label: '20 个词', value: 20 },
-  { label: '30 个词', value: 30 }
+  { label: '10 words', value: 10 },
+  { label: '20 words', value: 20 },
+  { label: '30 words', value: 30 }
 ]
 const ORAL_COUNTS = [
-  { label: '20 题', value: 20 },
-  { label: '50 题', value: 50 },
-  { label: '100 题', value: 100 }
+  { label: '20 questions', value: 20 },
+  { label: '50 questions', value: 50 },
+  { label: '100 questions', value: 100 }
 ]
 const ORAL_MAX_OPTIONS = [
-  { label: '10 以内', value: 10 },
-  { label: '20 以内', value: 20 },
-  { label: '50 以内', value: 50 },
-  { label: '100 以内', value: 100 }
+  { label: 'Up to 10', value: 10 },
+  { label: 'Up to 20', value: 20 },
+  { label: 'Up to 50', value: 50 },
+  { label: 'Up to 100', value: 100 }
 ]
 const ORAL_OPS_OPTIONS: Array<{
   label: string
   value: 'add' | 'sub' | 'mul' | 'div' | 'mixed' | 'all'
 }> = [
-  { label: '加法', value: 'add' },
-  { label: '减法', value: 'sub' },
-  { label: '乘法', value: 'mul' },
-  { label: '除法', value: 'div' },
-  { label: '加减混合', value: 'mixed' },
-  { label: '加减乘除', value: 'all' }
+  { label: 'Addition', value: 'add' },
+  { label: 'Subtraction', value: 'sub' },
+  { label: 'Multiplication', value: 'mul' },
+  { label: 'Division', value: 'div' },
+  { label: 'Add & Subtract', value: 'mixed' },
+  { label: 'All Operations', value: 'all' }
 ]
 const WRONG_STATUS_OPTIONS = [
-  { label: '未掌握', value: 0 },
-  { label: '已掌握', value: 1 },
-  { label: '全部', value: 2 }
+  { label: 'Unmastered', value: 0 },
+  { label: 'Mastered', value: 1 },
+  { label: 'All', value: 2 }
 ]
 
 const auth = useAuthStore()
@@ -463,6 +463,9 @@ const englishGrade = ref(auth.currentGrade)
 const englishMode = ref<EnglishMode>('word')
 const englishCount = ref(12)
 
+const subjectOptions = computed(() =>
+  subjects.value.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const subjectName = computed<string>(
   () => subjects.value.find((item) => item.id === subjectId.value)?.name ?? ''
 )
@@ -488,21 +491,21 @@ const modeLabel = computed<string>(
 )
 const selectedTypeLabel = computed<string>(() => {
   if (mode.value === 'custom') {
-    if (customTypes.value.length === 0) return '未选择'
-    if (allCustomSelected.value) return '全部题型'
-    return customTypes.value.map((type) => QUESTION_TYPE_LABELS[type]).join('、')
+    if (customTypes.value.length === 0) return 'Not selected'
+    if (allCustomSelected.value) return 'All Types'
+    return customTypes.value.map((type) => QUESTION_TYPE_LABELS[type]).join(', ')
   }
-  if (types.value.length === 0) return '未选择'
-  if (allSelected.value) return '全部题型'
-  return types.value.map((type) => QUESTION_TYPE_LABELS[type]).join('、')
+  if (types.value.length === 0) return 'Not selected'
+  if (allSelected.value) return 'All Types'
+  return types.value.map((type) => QUESTION_TYPE_LABELS[type]).join(', ')
 })
 const knowledgeOptions = computed(() => flattenKnowledge(knowledge.value))
 const wrongSubjectOptions = computed(() => [
-  { label: '全部学科', value: 0 },
-  ...subjects.value.map((item) => ({ label: item.name, value: item.id }))
+  { label: 'All Subjects', value: 0 },
+  ...subjects.value.map((item) => ({ label: subjectLabel(item.name), value: item.id }))
 ])
 const WRONG_GRADE_OPTIONS = computed(() => [
-  { label: '全部年级', value: 0 },
+  { label: 'All Grades', value: 0 },
   ...GRADE_OPTIONS
 ])
 const estimatedPages = computed<number>(() => {
@@ -670,7 +673,7 @@ function openPaper(): void {
     }
   }
   printStore.open(source, {
-    title: `${subjectName.value} · ${grade.value} 年级 · ${mode.value === 'custom' ? '专项练习' : '线下练习'}`,
+    title: `${subjectLabel(subjectName.value)} · Grade ${grade.value} · ${mode.value === 'custom' ? 'Focused Practice' : 'Offline Practice'}`,
     subject: subjectName.value,
     grade: grade.value,
     template: 'worksheet'
@@ -685,7 +688,7 @@ function openWrong(): void {
       grade: wrongGrade.value || undefined,
       mastered: wrongStatus.value === 2 ? undefined : wrongStatus.value === 1
     },
-    { title: '错题卷', template: 'worksheet' }
+    { title: 'Mistake Paper', template: 'worksheet' }
   )
 }
 
@@ -694,7 +697,7 @@ function openCopybook(): void {
     printStore.open(
       { kind: 'pinyin-word', grade: copyGrade.value, count: copyWordCount.value },
       {
-        title: `${copyGrade.value} 年级看拼音写词语`,
+        title: `Grade ${copyGrade.value} · Write Words from Pinyin`,
         subject: '语文',
         grade: copyGrade.value,
         template: 'copybook'
@@ -711,7 +714,7 @@ function openCopybook(): void {
       charsPerRow: copyCharsPerRow.value,
       cellsPerChar: copyCellsPerChar.value
     },
-    { title: `${copyGrade.value} 年级生字练习`, template: 'copybook' }
+    { title: `Grade ${copyGrade.value} · Character Practice`, template: 'copybook' }
   )
 }
 
@@ -725,7 +728,7 @@ function openOralCard(): void {
       operations: oralOps.value
     },
     {
-      title: `${oralGrade.value} 年级口算题卡`,
+      title: `Grade ${oralGrade.value} · Oral Math Card`,
       subject: '数学',
       grade: oralGrade.value,
       template: 'worksheet'
@@ -742,7 +745,7 @@ function openEnglish(): void {
       limit: englishCount.value
     },
     {
-      title: `${englishGrade.value} 年级${ENGLISH_MODES.find((item) => item.value === englishMode.value)?.label ?? '书写'}`,
+      title: `Grade ${englishGrade.value} · ${ENGLISH_MODES.find((item) => item.value === englishMode.value)?.label ?? 'Writing'}`,
       template: 'copybook'
     }
   )

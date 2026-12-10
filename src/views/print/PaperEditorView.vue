@@ -1,20 +1,20 @@
 <template>
   <div class="editor-root">
     <header class="editor-bar">
-      <Button icon="pi pi-arrow-left" text size="small" aria-label="返回" @click="goBack" />
-      <strong>手动组卷</strong>
+      <Button icon="pi pi-arrow-left" text size="small" aria-label="Back" @click="goBack" />
+      <strong>Paper Editor</strong>
       <InputText
         v-model="options.header.title"
         size="small"
         class="title-input"
         :placeholder="defaultTitle"
       />
-      <span class="count">{{ questions.length }} 题</span>
-      <Button label="模板" size="small" text @click="openTemplates" />
-      <Button label="多套" size="small" text @click="batchOpen = true" />
-      <Button label="预览" size="small" outlined :loading="busy" @click="run('preview')" />
-      <Button label="保存 PDF" size="small" :loading="busy" @click="run('save')" />
-      <Button label="直接打印" size="small" outlined :loading="busy" @click="run('print')" />
+      <span class="count">{{ questions.length }} questions</span>
+      <Button label="Templates" size="small" text @click="openTemplates" />
+      <Button label="Multi-Set" size="small" text @click="batchOpen = true" />
+      <Button label="Preview" size="small" outlined :loading="busy" @click="run('preview')" />
+      <Button label="Save PDF" size="small" :loading="busy" @click="run('save')" />
+      <Button label="Print Directly" size="small" outlined :loading="busy" @click="run('print')" />
     </header>
 
     <p v-if="message" class="editor-message" :class="{ 'is-error': isError }">{{ message }}</p>
@@ -22,11 +22,11 @@
     <div class="editor-body">
       <main ref="previewPane" class="preview-pane">
         <p v-if="doc && doc.sections.length === 0" class="empty-hint">
-          当前是空白卷，在右侧从题库挑题或调用生成器
+          This is a blank paper. Pick questions from the bank on the right or use the generator
         </p>
         <div class="paper-shell" :style="shellStyle">
           <PrintPaper v-if="doc" :document="doc" />
-          <div v-else class="paper-placeholder">正在生成空白卷…</div>
+          <div v-else class="paper-placeholder">Creating a blank paper…</div>
         </div>
       </main>
 
@@ -44,7 +44,7 @@
 
         <div class="side-head">
           <button type="button" class="picked-toggle" @click="pickedOpen = !pickedOpen">
-            已选 {{ questions.length }} 题 {{ pickedOpen ? '收起' : '查看' }}
+            {{ questions.length }} selected {{ pickedOpen ? 'Hide' : 'View' }}
           </button>
           <div class="side-head-actions">
             <button
@@ -54,10 +54,10 @@
               :disabled="swapping"
               @click="shufflePaper"
             >
-              整套换题
+              Replace Whole Paper
             </button>
             <button v-if="questions.length > 0" type="button" class="text-link" @click="clearQuestions">
-              清空
+              Clear
             </button>
           </div>
         </div>
@@ -71,21 +71,21 @@
               :disabled="swapping"
               @click="swapQuestion(index)"
             >
-              换
+              Swap
             </button>
             <button type="button" class="picked-remove" @click="removeQuestion(index)">×</button>
           </div>
-          <p v-if="questions.length === 0" class="hint">还没有题目。</p>
+          <p v-if="questions.length === 0" class="hint">No questions yet.</p>
         </div>
 
         <div class="side-body">
           <template v-if="panel === 'bank'">
             <div class="filter-grid">
               <label class="field">
-                <span>学科</span>
+                <span>Subject</span>
                 <Select
                   v-model="bankSubjectId"
-                  :options="subjects"
+                  :options="subjectOptions"
                   option-label="name"
                   option-value="id"
                   size="small"
@@ -93,7 +93,7 @@
                 />
               </label>
               <label class="field">
-                <span>年级</span>
+                <span>Grade</span>
                 <Select
                   v-model="bankGrade"
                   :options="GRADE_OPTIONS"
@@ -104,7 +104,7 @@
                 />
               </label>
               <label class="field">
-                <span>难度</span>
+                <span>Difficulty</span>
                 <Select
                   v-model="bankDifficulty"
                   :options="DIFFICULTY_OPTIONS"
@@ -115,13 +115,13 @@
                 />
               </label>
               <label class="field">
-                <span>知识点</span>
+                <span>Topics</span>
                 <MultiSelect
                   v-model="bankKnowledgeIds"
                   :options="knowledgeOptions"
                   option-label="label"
                   option-value="value"
-                  :placeholder="knowledgeLoading ? '加载中' : '不限'"
+                  :placeholder="knowledgeLoading ? 'Loading' : 'Any'"
                   :max-selected-labels="2"
                   :selection-limit="99"
                   size="small"
@@ -132,9 +132,9 @@
 
             <div class="field-block">
               <div class="block-head">
-                <span>题型</span>
+                <span>Question Types</span>
                 <button type="button" class="text-link" @click="bankTypes = bankTypes.length ? [] : [...bankTypeOptions]">
-                  {{ bankTypes.length ? '不限' : '全选' }}
+                  {{ bankTypes.length ? 'Any' : 'Select All' }}
                 </button>
               </div>
               <div class="type-grid">
@@ -149,23 +149,23 @@
               <InputText
                 v-model="bankKeyword"
                 size="small"
-                placeholder="按题干搜索"
+                placeholder="Search question text"
                 class="grow"
                 @keyup.enter="searchBank(1)"
               />
-              <Button label="搜索" size="small" :loading="bankLoading" @click="searchBank(1)" />
+              <Button label="Search" size="small" :loading="bankLoading" @click="searchBank(1)" />
             </div>
 
-            <p class="hint">共 {{ bankTotal }} 题{{ bankSearched ? '' : '，点搜索查看结果' }}</p>
+            <p class="hint">{{ bankTotal }} questions{{ bankSearched ? '' : ' · press Search to view' }}</p>
             <div class="bank-list">
               <div v-for="item in bankItems" :key="item.id" class="bank-item">
                 <div class="bank-stem">{{ item.stem }}</div>
                 <div class="bank-meta">
                   <span>{{ QUESTION_TYPE_LABELS[item.type] }}</span>
                   <span>{{ DIFFICULTY_LABELS[item.difficulty] ?? '' }}</span>
-                  <span>{{ item.knowledgeName ?? '未归类' }}</span>
+                  <span>{{ item.knowledgeName ?? 'Uncategorized' }}</span>
                   <Button
-                    label="加入"
+                    label="Add"
                     size="small"
                     text
                     :disabled="hasQuestion(item.id)"
@@ -173,7 +173,7 @@
                   />
                 </div>
               </div>
-              <p v-if="bankSearched && bankItems.length === 0" class="hint">没有符合条件的题目。</p>
+              <p v-if="bankSearched && bankItems.length === 0" class="hint">No matching questions.</p>
             </div>
             <div v-if="bankTotal > BANK_PAGE_SIZE" class="pager">
               <Button
@@ -197,9 +197,9 @@
           <template v-else-if="panel === 'generate'">
             <div class="field-block">
               <div class="block-head">
-                <span>生成题型</span>
+                <span>Generated Types</span>
                 <button type="button" class="text-link" @click="toggleGenTypes">
-                  {{ genAllSelected ? '清空' : '全选' }}
+                  {{ genAllSelected ? 'Clear' : 'Select All' }}
                 </button>
               </div>
               <div class="type-grid">
@@ -241,16 +241,16 @@
                   />
                 </label>
               </div>
-              <p v-else class="hint">该题型无需额外参数。</p>
+              <p v-else class="hint">This question type needs no extra parameters.</p>
             </div>
 
             <div class="filter-grid">
               <label class="field">
-                <span>数量</span>
+                <span>Count</span>
                 <InputNumber v-model="genCount" size="small" :min="1" :max="100" show-buttons />
               </label>
               <label class="field">
-                <span>难度</span>
+                <span>Difficulty</span>
                 <Select
                   v-model="genDifficulty"
                   :options="DIFFICULTY_OPTIONS"
@@ -263,7 +263,7 @@
 
             <div class="actions">
               <Button
-                label="生成并加入"
+                label="Generate & Add"
                 icon="pi pi-sparkles"
                 size="small"
                 :loading="generating"
@@ -271,7 +271,7 @@
                 @click="generateQuestions"
               />
             </div>
-            <p class="hint">按当前学科与年级调用对应的生成器，生成的题目直接追加到卷末。</p>
+            <p class="hint">Uses the generator for the current subject and grade; new questions are appended to the paper.</p>
           </template>
 
           <template v-else>
@@ -283,15 +283,15 @@
 
     <Dialog
       v-model:visible="templateOpen"
-      header="试卷模板"
+      header="Paper Templates"
       :style="{ width: '520px' }"
       modal
       :draggable="false"
     >
       <div class="template-save">
-        <InputText v-model="templateName" size="small" placeholder="模板名称，如：三年级语文周测" />
+        <InputText v-model="templateName" size="small" placeholder="Template name, e.g. Grade 3 Chinese Weekly Test" />
         <Button
-          label="保存当前卷"
+          label="Save Current Paper"
           size="small"
           :disabled="!templateName.trim() || questions.length === 0"
           @click="saveTemplate"
@@ -303,23 +303,23 @@
             <strong>{{ item.name }}</strong>
             <small>{{ item.createdAt }}</small>
           </div>
-          <Button label="载入" size="small" text @click="loadTemplate(item.id)" />
-          <Button label="删除" size="small" text severity="danger" @click="removeTemplate(item.id)" />
+          <Button label="Load" size="small" text @click="loadTemplate(item.id)" />
+          <Button label="Delete" size="small" text severity="danger" @click="removeTemplate(item.id)" />
         </div>
-        <p v-if="templates.length === 0" class="hint">还没有保存过模板。</p>
+        <p v-if="templates.length === 0" class="hint">No saved templates yet.</p>
       </div>
     </Dialog>
 
     <Dialog
       v-model:visible="batchOpen"
-      header="批量导出平行卷"
+      header="Export Parallel Papers"
       :style="{ width: '400px' }"
       modal
       :draggable="false"
     >
-      <p class="hint">按当前卷结构生成多套题目不同的平行卷，打包保存到同一文件夹。</p>
+      <p class="hint">Generate several parallel papers with different questions from the current structure and save them to one folder.</p>
       <label class="field">
-        <span>套数</span>
+        <span>Number of Sets</span>
         <Select
           v-model.number="batchCount"
           :options="BATCH_OPTIONS"
@@ -329,9 +329,9 @@
         />
       </label>
       <template #footer>
-        <Button label="取消" text size="small" @click="batchOpen = false" />
+        <Button label="Cancel" text size="small" @click="batchOpen = false" />
         <Button
-          label="选择文件夹并导出"
+          label="Choose Folder & Export"
           size="small"
           :loading="busy"
           :disabled="questions.length === 0"
@@ -355,7 +355,7 @@ import InputNumber from 'primevue/inputnumber'
 import Checkbox from 'primevue/checkbox'
 import { contentApi, printApi, printTemplateApi, questionApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
-import { GRADE_LABEL, QUESTION_TYPE_LABELS, TYPES_BY_SUBJECT, ALL_TYPES } from '@shared/constants'
+import { GRADE_LABEL, QUESTION_TYPE_LABELS, TYPES_BY_SUBJECT, ALL_TYPES, subjectLabel } from '@shared/constants'
 import { QUESTION_PARAMS, defaultParams, type ParamField } from '@shared/question-params'
 import {
   defaultPrintOptions,
@@ -373,18 +373,18 @@ import PrintOptionsForm from '@/components/print/PrintOptionsForm.vue'
 type PanelKey = 'bank' | 'generate' | 'setting'
 
 const PANELS: Array<{ label: string; value: PanelKey }> = [
-  { label: '题库', value: 'bank' },
-  { label: '生成器', value: 'generate' },
-  { label: '设置', value: 'setting' }
+  { label: 'Question Bank', value: 'bank' },
+  { label: 'Generator', value: 'generate' },
+  { label: 'Settings', value: 'setting' }
 ]
 const GRADE_OPTIONS = [1, 2, 3, 4, 5, 6].map((value) => ({ label: GRADE_LABEL(value), value }))
 const DIFFICULTY_OPTIONS = [
-  { label: '不限', value: 0 },
-  { label: '简单', value: 1 },
-  { label: '中等', value: 2 },
-  { label: '困难', value: 3 }
+  { label: 'Any', value: 0 },
+  { label: 'Easy', value: 1 },
+  { label: 'Medium', value: 2 },
+  { label: 'Hard', value: 3 }
 ]
-const DIFFICULTY_LABELS: Record<number, string> = { 1: '简单', 2: '中等', 3: '困难' }
+const DIFFICULTY_LABELS: Record<number, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' }
 const BANK_PAGE_SIZE = 20
 
 const route = useRoute()
@@ -405,11 +405,14 @@ const isError = ref(false)
 const previewPane = ref<HTMLElement | null>(null)
 const zoom = ref(0.7)
 
+const subjectOptions = computed(() =>
+  subjects.value.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const subjectName = computed<string>(
   () => subjects.value.find((item) => item.id === subjectId.value)?.name ?? ''
 )
 const defaultTitle = computed<string>(
-  () => `${subjectName.value} · ${grade.value} 年级 · 手动组卷`
+  () => `${subjectLabel(subjectName.value)} · Grade ${grade.value} · Manual Paper`
 )
 const subjectTypes = computed<QuestionType[]>(
   () => TYPES_BY_SUBJECT[subjectName.value] ?? ALL_TYPES
@@ -460,7 +463,7 @@ const templateName = ref('')
 const templates = ref<Array<{ id: number; name: string; createdAt: string }>>([])
 const batchOpen = ref(false)
 const batchCount = ref(3)
-const BATCH_OPTIONS = [2, 3, 4, 5].map((value) => ({ label: `${value} 套`, value }))
+const BATCH_OPTIONS = [2, 3, 4, 5].map((value) => ({ label: `${value} sets`, value }))
 const genAllSelected = computed<boolean>(
   () =>
     subjectTypes.value.length > 0 &&
@@ -509,7 +512,7 @@ function hasQuestion(id: number): boolean {
 
 function addFromBank(question: Question): void {
   const added = addQuestions([fromQuestion(question)])
-  if (added === 0) message.value = '这道题已在卷中'
+  if (added === 0) message.value = 'This question is already in the paper'
 }
 
 function fromQuestion(question: Question): PrintSourceQuestion {
@@ -560,7 +563,7 @@ async function rebuild(): Promise<void> {
     updateZoom()
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '预览生成失败'
+    message.value = cause instanceof Error ? cause.message : 'Failed to generate preview'
   }
 }
 
@@ -642,7 +645,7 @@ async function searchBank(page = 1): Promise<void> {
     bankSearched.value = true
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '题库查询失败'
+    message.value = cause instanceof Error ? cause.message : 'Question bank query failed'
   } finally {
     bankLoading.value = false
   }
@@ -716,11 +719,11 @@ async function generateQuestions(): Promise<void> {
       difficulties: genDifficulty.value ? [genDifficulty.value] : undefined
     })
     const added = addQuestions(list)
-    message.value = added > 0 ? `已加入 ${added} 道题` : '没有生成新的题目，试试调整参数'
+    message.value = added > 0 ? `Added ${added} questions` : 'No new questions generated, try different parameters'
     if (added === 0) isError.value = true
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '生成失败'
+    message.value = cause instanceof Error ? cause.message : 'Generation failed'
   } finally {
     generating.value = false
   }
@@ -743,16 +746,16 @@ async function swapQuestion(index: number): Promise<void> {
     const candidates = result.items.filter((item) => !used.has(item.stem))
     if (candidates.length === 0) {
       isError.value = true
-      message.value = '没有找到可替换的同难度题目'
+      message.value = 'No replacement question of the same difficulty found'
       return
     }
     const pick = candidates[Math.floor(Math.random() * candidates.length)]
     questions.value[index] = { ...fromQuestion(pick), id: tempId-- }
-    message.value = '已换一题'
+    message.value = 'Question replaced'
     scheduleBuild()
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '换题失败'
+    message.value = cause instanceof Error ? cause.message : 'Failed to replace question'
   } finally {
     swapping.value = false
   }
@@ -787,11 +790,11 @@ async function shufflePaper(): Promise<void> {
   isError.value = false
   try {
     questions.value = await parallelQuestions(questions.value)
-    message.value = '已生成平行卷'
+    message.value = 'Parallel papers generated'
     scheduleBuild()
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '生成平行卷失败'
+    message.value = cause instanceof Error ? cause.message : 'Failed to generate parallel papers'
   } finally {
     swapping.value = false
   }
@@ -820,11 +823,11 @@ async function exportBatch(): Promise<void> {
     const result = await printApi.batch({ userId: auth.currentUser.id, requests })
     if (!result.canceled) {
       batchOpen.value = false
-      message.value = `已导出 ${result.count ?? 0} 套到：${result.dir ?? ''}`
+      message.value = `Exported ${result.count ?? 0} sets to: ${result.dir ?? ''}`
     }
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '批量导出失败'
+    message.value = cause instanceof Error ? cause.message : 'Batch export failed'
   } finally {
     busy.value = false
   }
@@ -865,11 +868,11 @@ async function saveTemplate(): Promise<void> {
       payload
     })
     templateName.value = ''
-    message.value = '模板已保存'
+    message.value = 'Template saved'
     await refreshTemplates()
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '保存模板失败'
+    message.value = cause instanceof Error ? cause.message : 'Failed to save template'
   }
 }
 
@@ -898,14 +901,14 @@ async function loadTemplate(id: number): Promise<void> {
       header: { ...base.header, ...(payload.options?.header ?? {}) }
     }
     templateOpen.value = false
-    message.value = `已载入模板：${detail.name}`
+    message.value = `Template loaded: ${detail.name}`
     await loadKnowledge()
     await refreshBankTypes()
     await searchBank(1)
     scheduleBuild()
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '载入模板失败'
+    message.value = cause instanceof Error ? cause.message : 'Failed to load template'
   }
 }
 
@@ -924,7 +927,7 @@ async function run(action: 'preview' | 'save' | 'print'): Promise<void> {
   const source = manualSource()
   if (!source || !auth.currentUser) {
     isError.value = true
-    message.value = '请先选择用户'
+    message.value = 'Please choose an account first'
     return
   }
   busy.value = true
@@ -942,13 +945,13 @@ async function run(action: 'preview' | 'save' | 'print'): Promise<void> {
     }
     if (action === 'save') {
       const result = await printApi.save(request)
-      if (!result.canceled) message.value = `已保存：${result.path ?? ''}`
+      if (!result.canceled) message.value = `Saved: ${result.path ?? ''}`
       return
     }
     await printApi.print(request)
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '打印失败，请重试'
+    message.value = cause instanceof Error ? cause.message : 'Printing failed, please try again'
   } finally {
     busy.value = false
   }
@@ -1021,7 +1024,7 @@ function restoreDraft(): void {
       ...draft.options,
       header: { ...base.header, ...(draft.options?.header ?? {}) }
     }
-    message.value = '已恢复上次未保存的组卷'
+    message.value = 'Restored the unsaved paper'
   } catch {
     // 草稿损坏时从空白卷开始
   }

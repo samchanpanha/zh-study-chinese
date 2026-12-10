@@ -175,8 +175,8 @@ async function speak(text: string, lang: SpeechLang = 'zh-CN'): Promise<void> {
     } catch (error) {
       if (current !== token) return
       loading.value = false
-      lastError.value = error instanceof Error ? error.message : 'Edge 语音不可用'
-      console.warn('[speech] Edge 语音不可用，回退系统语音', error)
+      lastError.value = error instanceof Error ? error.message : 'Edge voice unavailable'
+      console.warn('[speech] Edge voice unavailable, falling back to the system voice', error)
     }
   }
 

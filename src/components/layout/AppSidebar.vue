@@ -2,7 +2,7 @@
   <aside class="rail">
     <div class="brand">
       <div class="seal">
-        <img src="@/assets/logo.png" alt="正贤学习平台">
+        <img src="@/assets/logo.png" alt="Zhengxian Study">
       </div>
       <div class="brand-text">
         <strong>{{ t.common.appName }}</strong>

@@ -44,13 +44,13 @@ export function getWeeklyGoal(userId: number): WeeklyGoal {
 }
 
 export function setWeeklyGoal(userId: number, kind: GoalKind, target: number): WeeklyGoal {
-  if (kind !== 'count' && kind !== 'accuracy') throw new ValidationError('目标类型不合法')
-  if (!Number.isInteger(target)) throw new ValidationError('目标值必须是整数')
+  if (kind !== 'count' && kind !== 'accuracy') throw new ValidationError('Invalid goal type')
+  if (!Number.isInteger(target)) throw new ValidationError('Target must be a whole number')
   if (kind === 'count' && (target < 1 || target > 1000)) {
-    throw new ValidationError('题量目标应在 1 到 1000 之间')
+    throw new ValidationError('Question count target must be between 1 and 1000')
   }
   if (kind === 'accuracy' && (target < 50 || target > 100)) {
-    throw new ValidationError('正确率目标应在 50 到 100 之间')
+    throw new ValidationError('Accuracy target must be between 50 and 100')
   }
 
   getDb()

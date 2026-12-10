@@ -277,7 +277,7 @@ function userScope(userId: number): { stage: string; grade: number } {
   const row = getDb().prepare('SELECT stage, grade FROM user WHERE id = ?').get(userId) as
     | { stage: string; grade: number }
     | undefined
-  if (!row) throw new Error('账号不存在')
+  if (!row) throw new Error('Account not found')
   return row
 }
 
@@ -299,7 +299,7 @@ export function dailyChallenge(userId: number): DailyChallenge {
          ORDER BY RANDOM() LIMIT 1`
       )
       .get(scope.stage, scope.grade) as { id: number } | undefined
-    if (!picked) throw new Error('题库中还没有适合每日一题的题目')
+    if (!picked) throw new Error('No suitable daily question in the bank yet')
     db.prepare('INSERT INTO daily_challenge(user_id, date, question_id) VALUES (?, ?, ?)').run(
       userId,
       date,
@@ -309,7 +309,7 @@ export function dailyChallenge(userId: number): DailyChallenge {
   }
 
   const question = getQuestion(row.question_id)
-  if (!question) throw new Error('题目不存在')
+  if (!question) throw new Error('Question not found')
   const answered = row.is_correct !== null
   return {
     date,
@@ -329,7 +329,7 @@ export function answerDailyChallenge(userId: number, answer: unknown): {
   gained: number
 } {
   const current = dailyChallenge(userId)
-  if (current.answered) throw new Error('今天的每日一题已经答过了')
+  if (current.answered) throw new Error('Today’s daily question has already been answered')
 
   const outcome = scoreAnswer(current.question.type, current.question.answer, answer, current.question.score)
   getDb()

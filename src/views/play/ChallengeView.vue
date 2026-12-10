@@ -90,7 +90,7 @@
         <span class="field-label">{{ t.challenge.subject }}</span>
         <Select
           v-model="subjectId"
-          :options="subjects"
+          :options="subjectOptions"
           option-label="name"
           option-value="id"
           @change="onSubjectChange"
@@ -118,6 +118,7 @@ import QuizRunner from '@/components/quiz/QuizRunner.vue'
 import { challengeApi, contentApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
+import { subjectLabel } from '@shared/constants'
 import type { ChallengeOutcome, QuizAnswerInput, Subject, TimedChallenge } from '@shared/types'
 
 type ViewState = 'idle' | 'playing' | 'result'
@@ -126,6 +127,9 @@ const auth = useAuthStore()
 
 const state = ref<ViewState>('idle')
 const subjects = ref<Subject[]>([])
+const subjectOptions = computed(() =>
+  subjects.value.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const subjectId = ref<number | null>(null)
 const data = ref<TimedChallenge | null>(null)
 const outcome = ref<ChallengeOutcome | null>(null)

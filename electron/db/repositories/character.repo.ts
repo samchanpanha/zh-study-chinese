@@ -55,23 +55,23 @@ interface RadicalInfo {
 
 // cnchar-radical 缺少这些字的部首数据，按汉典补齐
 const RADICAL_FALLBACK: Record<string, RadicalInfo> = {
-  仇: { radical: '亻', radicalCount: 2, structure: '左右结构' },
-  刀: { radical: '刀', radicalCount: 2, structure: '独体结构' },
-  刺: { radical: '刂', radicalCount: 2, structure: '左右结构' },
-  剑: { radical: '刂', radicalCount: 2, structure: '左右结构' },
-  叉: { radical: '又', radicalCount: 2, structure: '独体结构' },
-  币: { radical: '巾', radicalCount: 3, structure: '上下结构' },
-  弹: { radical: '弓', radicalCount: 3, structure: '左右结构' },
-  杀: { radical: '木', radicalCount: 4, structure: '上下结构' },
-  枪: { radical: '木', radicalCount: 4, structure: '左右结构' },
-  棍: { radical: '木', radicalCount: 4, structure: '左右结构' },
-  棒: { radical: '木', radicalCount: 4, structure: '左右结构' },
-  死: { radical: '歹', radicalCount: 4, structure: '左右结构' },
-  毒: { radical: '母', radicalCount: 5, structure: '上下结构' },
-  炮: { radical: '火', radicalCount: 4, structure: '左右结构' },
-  炸: { radical: '火', radicalCount: 4, structure: '左右结构' },
-  爆: { radical: '火', radicalCount: 4, structure: '左右结构' },
-  箭: { radical: '竹', radicalCount: 6, structure: '上下结构' }
+  仇: { radical: '亻', radicalCount: 2, structure: 'Left-right structure' },
+  刀: { radical: '刀', radicalCount: 2, structure: 'Single-component structure' },
+  刺: { radical: '刂', radicalCount: 2, structure: 'Left-right structure' },
+  剑: { radical: '刂', radicalCount: 2, structure: 'Left-right structure' },
+  叉: { radical: '又', radicalCount: 2, structure: 'Single-component structure' },
+  币: { radical: '巾', radicalCount: 3, structure: 'Top-bottom structure' },
+  弹: { radical: '弓', radicalCount: 3, structure: 'Left-right structure' },
+  杀: { radical: '木', radicalCount: 4, structure: 'Top-bottom structure' },
+  枪: { radical: '木', radicalCount: 4, structure: 'Left-right structure' },
+  棍: { radical: '木', radicalCount: 4, structure: 'Left-right structure' },
+  棒: { radical: '木', radicalCount: 4, structure: 'Left-right structure' },
+  死: { radical: '歹', radicalCount: 4, structure: 'Left-right structure' },
+  毒: { radical: '母', radicalCount: 5, structure: 'Top-bottom structure' },
+  炮: { radical: '火', radicalCount: 4, structure: 'Left-right structure' },
+  炸: { radical: '火', radicalCount: 4, structure: 'Left-right structure' },
+  爆: { radical: '火', radicalCount: 4, structure: 'Left-right structure' },
+  箭: { radical: '竹', radicalCount: 6, structure: 'Top-bottom structure' }
 }
 
 function textOf(value: unknown): string {

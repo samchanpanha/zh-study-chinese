@@ -104,7 +104,7 @@ function isDateText(value: string): boolean {
 }
 
 export function listFamilyMatches(userId: number): FamilyMatchSummary[] {
-  const uid = assertId(userId, '账号不正确')
+  const uid = assertId(userId, 'Invalid account')
   const rows = getDb()
     .prepare(`${SUMMARY_SELECT} ORDER BY m.created_at DESC, m.id DESC LIMIT 50`)
     .all(uid) as MatchRow[]
@@ -119,28 +119,28 @@ export function createFamilyMatch(input: {
   count: number
   endDate: string | null
 }): FamilyMatchSummary {
-  const userId = assertId(input.userId, '账号不正确')
-  const subjectId = assertId(input.subjectId, '请选择学科')
+  const userId = assertId(input.userId, 'Invalid account')
+  const subjectId = assertId(input.subjectId, 'Please select a subject')
   const grade = Number(input.grade)
-  if (!Number.isInteger(grade) || grade <= 0) throw new ValidationError('年级不正确')
+  if (!Number.isInteger(grade) || grade <= 0) throw new ValidationError('Invalid grade')
 
   const title = String(input.title ?? '').trim()
-  if (title.length === 0) throw new ValidationError('比赛名称不能为空')
-  if (title.length > 40) throw new ValidationError('比赛名称最多 40 个字')
+  if (title.length === 0) throw new ValidationError('Match name cannot be empty')
+  if (title.length > 40) throw new ValidationError('Match name cannot exceed 40 characters')
 
   const count = Number(input.count)
   if (!Number.isInteger(count) || count < 5 || count > 20) {
-    throw new ValidationError('题量需在 5 到 20 之间')
+    throw new ValidationError('Question count must be between 5 and 20')
   }
 
   const rawEndDate = input.endDate === null ? '' : String(input.endDate).trim()
   const endDate = rawEndDate === '' ? null : rawEndDate
   if (endDate !== null && !isDateText(endDate)) {
-    throw new ValidationError('截止日期格式应为 YYYY-MM-DD')
+    throw new ValidationError('Deadline format should be YYYY-MM-DD')
   }
 
   const questions = pickQuestions(subjectId, grade, count)
-  if (questions.length === 0) throw new ValidationError('当前条件暂无可用题目')
+  if (questions.length === 0) throw new ValidationError('No questions available for these conditions')
 
   const subjectName = getSubject(subjectId)?.name ?? ''
   const result = getDb()
@@ -160,17 +160,17 @@ export function createFamilyMatch(input: {
     )
 
   const created = summaryById(userId, Number(result.lastInsertRowid))
-  if (!created) throw new ValidationError('比赛不存在')
+  if (!created) throw new ValidationError('Match not found')
   return created
 }
 
 export function getFamilyMatch(userId: number, matchId: number): FamilyMatchDetail {
-  const uid = assertId(userId, '账号不正确')
-  const id = assertId(matchId, '比赛不正确')
+  const uid = assertId(userId, 'Invalid account')
+  const id = assertId(matchId, 'Invalid match')
   const row = getDb()
     .prepare(`${SUMMARY_SELECT} WHERE m.id = ?`)
     .get(uid, id) as MatchRow | undefined
-  if (!row) throw new ValidationError('比赛不存在')
+  if (!row) throw new ValidationError('Match not found')
 
   return {
     ...mapSummary(row),
@@ -185,27 +185,27 @@ export function submitFamilyAnswer(input: {
   answers: QuizAnswerInput[]
   durationSec: number
 }): FamilyOutcome {
-  const userId = assertId(input.userId, '账号不正确')
-  const matchId = assertId(input.matchId, '比赛不正确')
+  const userId = assertId(input.userId, 'Invalid account')
+  const matchId = assertId(input.matchId, 'Invalid match')
   const db = getDb()
 
   const match = db
     .prepare('SELECT id, payload, end_date FROM family_match WHERE id = ?')
     .get(matchId) as { id: number; payload: string; end_date: string | null } | undefined
-  if (!match) throw new ValidationError('比赛不存在')
+  if (!match) throw new ValidationError('Match not found')
 
   if (match.end_date) {
     const today = db.prepare("SELECT date('now','localtime') AS d").get() as { d: string }
-    if (today.d > match.end_date) throw new ValidationError('比赛已截止')
+    if (today.d > match.end_date) throw new ValidationError('This match is closed')
   }
 
   const joined = db
     .prepare('SELECT 1 AS ok FROM family_entry WHERE match_id = ? AND user_id = ?')
     .get(matchId, userId)
-  if (joined) throw new ValidationError('你已经交过卷了')
+  if (joined) throw new ValidationError('You have already submitted')
 
   const questions = decodeQuestions(match.payload)
-  if (questions.length === 0) throw new ValidationError('比赛不存在')
+  if (questions.length === 0) throw new ValidationError('Match not found')
 
   const given = new Map(input.answers.map((item) => [item.questionId, item.answer]))
   const answers: QuizAnswerInput[] = questions.map((question) => ({

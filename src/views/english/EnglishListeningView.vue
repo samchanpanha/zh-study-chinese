@@ -691,7 +691,7 @@ async function scoreRecording(blob: Blob, token: number): Promise<void> {
   } catch (error) {
     if (token !== recordingToken || disposed) return
     const message = error instanceof Error ? error.message : ''
-    recognitionNote.value = message.includes('录音') ? message : t.english.asrFailed
+    recognitionNote.value = message.includes('record') ? message : t.english.asrFailed
   } finally {
     if (token === recordingToken) asrBusy.value = false
   }

@@ -12,7 +12,7 @@ interface ChallengeRow {
 }
 
 function assertPositiveInt(value: number, label: string): void {
-  if (!Number.isInteger(value) || value <= 0) throw new ValidationError(`${label}不合法`)
+  if (!Number.isInteger(value) || value <= 0) throw new ValidationError(`${label} is invalid`)
 }
 
 function readRecord(userId: number): ChallengeRow {
@@ -23,12 +23,12 @@ function readRecord(userId: number): ChallengeRow {
 }
 
 export function startTimedChallenge(userId: number, subjectId: number, grade: number): TimedChallenge {
-  assertPositiveInt(userId, '用户编号')
-  assertPositiveInt(subjectId, '学科编号')
-  assertPositiveInt(grade, '年级')
+  assertPositiveInt(userId, 'User ID')
+  assertPositiveInt(subjectId, 'Subject ID')
+  assertPositiveInt(grade, 'Grade')
 
   const questions = pickQuestions(subjectId, grade, QUESTION_COUNT)
-  if (questions.length === 0) throw new ValidationError('当前年级暂无可用题目')
+  if (questions.length === 0) throw new ValidationError('No questions available for this grade')
 
   const record = readRecord(userId)
   return {
@@ -45,9 +45,9 @@ export function submitTimedChallenge(
   grade: number,
   answers: QuizAnswerInput[]
 ): ChallengeOutcome {
-  assertPositiveInt(userId, '用户编号')
-  assertPositiveInt(subjectId, '学科编号')
-  assertPositiveInt(grade, '年级')
+  assertPositiveInt(userId, 'User ID')
+  assertPositiveInt(subjectId, 'Subject ID')
+  assertPositiveInt(grade, 'Grade')
 
   const scored = scoreById(answers)
   const correct = scored.filter((item) => item.isCorrect === true).length

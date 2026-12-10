@@ -31,7 +31,7 @@
             <span class="field-label">{{ t.family.subject }}</span>
             <Select
               v-model="formSubjectId"
-              :options="subjects"
+              :options="subjectOptions"
               option-label="name"
               option-value="id"
               :placeholder="t.family.subjectPlaceholder"
@@ -117,7 +117,7 @@
           </div>
 
           <p class="card-meta">
-            {{ match.subjectName }} · {{ t.family.gradeLabel(match.grade) }} ·
+            {{ subjectLabel(match.subjectName) }} · {{ t.family.gradeLabel(match.grade) }} ·
             {{ t.family.questionCount(match.questionCount) }}
           </p>
           <p class="card-meta">
@@ -147,7 +147,7 @@
           @click="back"
         />
         <span v-if="detail" class="detail-meta">
-          {{ detail.subjectName }} · {{ t.family.gradeLabel(detail.grade) }} ·
+          {{ subjectLabel(detail.subjectName) }} · {{ t.family.gradeLabel(detail.grade) }} ·
           {{ t.family.questionCount(detail.questionCount) }}
         </span>
       </div>
@@ -240,6 +240,7 @@ import QuizRunner from '@/components/quiz/QuizRunner.vue'
 import { contentApi, familyApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
+import { subjectLabel } from '@shared/constants'
 import type {
   FamilyEntry,
   FamilyMatchDetail,
@@ -259,6 +260,9 @@ const submitting = ref(false)
 const createError = ref('')
 
 const subjects = ref<Subject[]>([])
+const subjectOptions = computed(() =>
+  subjects.value.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const formTitle = ref('')
 const formSubjectId = ref<number | null>(null)
 const formCount = ref<number>(10)

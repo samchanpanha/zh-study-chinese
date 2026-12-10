@@ -47,7 +47,7 @@
         </div>
         <div v-else class="subject-list">
           <div v-for="row in subjectStats" :key="row.subjectId" class="subject-row">
-            <span class="subject-name">{{ row.name }}</span>
+            <span class="subject-name">{{ subjectLabel(row.name) }}</span>
             <div class="progress">
               <div class="progress-fill" :style="{ width: `${clamp(row.accuracy)}%` }" />
             </div>
@@ -164,7 +164,7 @@
           <div class="doing-main">
             <strong>{{ item.title }}</strong>
             <small class="muted">
-              {{ item.subjectName }} · {{ item.questionCount }} {{ t.common.units.question }} ·
+              {{ subjectLabel(item.subjectName) }} · {{ item.questionCount }} {{ t.common.units.question }} ·
               {{ shortTime(item.startedAt) }}
             </small>
           </div>
@@ -211,7 +211,7 @@
         </div>
         <div v-for="item in activeHistory" :key="`${activeTab}-${item.id}`" class="history-row">
           <span class="history-title">{{ item.title }}</span>
-          <span>{{ item.subjectName }}</span>
+          <span>{{ subjectLabel(item.subjectName) }}</span>
           <span>{{ item.questionCount }} {{ t.common.units.question }}</span>
           <span class="num">
             {{ activeTab === 'exam' ? `${item.score} / ${item.totalScore}` : `${item.accuracy}%` }}
@@ -234,6 +234,7 @@ import Button from 'primevue/button'
 import { examApi, practiceApi, statsApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
+import { subjectLabel } from '@shared/constants'
 import GrowthChart from '@/components/incentive/GrowthChart.vue'
 import StudyCalendar from '@/components/incentive/StudyCalendar.vue'
 import type {
@@ -324,7 +325,7 @@ async function discardDoing(): Promise<void> {
     doings.value = []
     discardMessage.value = t.stats.doingCleared(result.deleted)
   } catch (cause) {
-    discardMessage.value = cause instanceof Error ? cause.message : '清理失败'
+    discardMessage.value = cause instanceof Error ? cause.message : 'Failed to clear'
   } finally {
     discarding.value = false
   }

@@ -115,7 +115,7 @@ import { useToast } from 'primevue/usetoast'
 import { contentApi, practiceApi, wrongApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
-import { ALL_TYPES, GRADE_LABEL } from '@shared/constants'
+import { ALL_TYPES, GRADE_LABEL, subjectLabel } from '@shared/constants'
 import type { PracticeConfig, Subject, WrongBookItem } from '@shared/types'
 import WrongBookCard from '@/components/wrongbook/WrongBookCard.vue'
 import WrongBookDetailDialog from '@/components/wrongbook/WrongBookDetailDialog.vue'
@@ -145,7 +145,7 @@ const removing = ref(false)
 
 const subjectOptions = computed(() => [
   { label: t.wrongbook.allSubjects, value: 0 },
-  ...subjects.value.map((subject) => ({ label: subject.name, value: subject.id }))
+  ...subjects.value.map((subject) => ({ label: subjectLabel(subject.name), value: subject.id }))
 ])
 const gradeOptions = computed(() => [
   { label: t.wrongbook.allGrades, value: 0 },
@@ -159,7 +159,7 @@ const statusOptions = computed<{ label: string; value: StatusFilter }[]>(() => [
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
 
 function subjectName(id: number): string {
-  return subjects.value.find((subject) => subject.id === id)?.name ?? '—'
+  return subjectLabel(subjects.value.find((subject) => subject.id === id)?.name ?? '') || '—'
 }
 
 function errorText(error: unknown): string {

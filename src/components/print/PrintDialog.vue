@@ -2,7 +2,7 @@
   <Dialog
     :visible="store.visible"
     modal
-    header="打印设置"
+    header="Print Settings"
     :style="{ width: '760px' }"
     :draggable="false"
     @update:visible="(value: boolean) => !value && store.close()"
@@ -16,18 +16,18 @@
         :source-kind="sourceKind"
         :subject="store.meta.subject ?? ''"
         :grade="store.meta.grade ?? 1"
-        :title-placeholder="store.meta.title ?? '默认使用来源标题'"
+        :title-placeholder="store.meta.title ?? 'Use source title by default'"
       />
       <p v-if="message" class="dialog-message" :class="{ 'is-error': isError }">{{ message }}</p>
     </div>
 
     <template #footer>
       <div class="dialog-footer">
-        <Button label="取消" text size="small" @click="store.close()" />
+        <Button label="Cancel" text size="small" @click="store.close()" />
         <span class="grow" />
-        <Button label="预览" severity="secondary" outlined size="small" :loading="busy" @click="preview" />
-        <Button label="保存 PDF" size="small" :loading="busy" @click="save" />
-        <Button label="直接打印" size="small" outlined :loading="busy" @click="print" />
+        <Button label="Preview" severity="secondary" outlined size="small" :loading="busy" @click="preview" />
+        <Button label="Save PDF" size="small" :loading="busy" @click="save" />
+        <Button label="Print Directly" size="small" outlined :loading="busy" @click="print" />
       </div>
     </template>
   </Dialog>
@@ -85,7 +85,7 @@ watch(
 
 function buildRequest(): PrintRequest | null {
   if (!store.source || !auth.currentUser) {
-    message.value = '请先选择用户'
+    message.value = 'Please choose an account first'
     isError.value = true
     return null
   }
@@ -119,14 +119,14 @@ async function run(action: 'preview' | 'save' | 'print'): Promise<void> {
     }
     if (action === 'save') {
       const result = await printApi.save(request)
-      if (!result.canceled) message.value = `已保存：${result.path ?? ''}`
+      if (!result.canceled) message.value = `Saved: ${result.path ?? ''}`
       return
     }
     await printApi.print(request)
     store.close()
   } catch (cause) {
     isError.value = true
-    message.value = cause instanceof Error ? cause.message : '打印失败，请重试'
+    message.value = cause instanceof Error ? cause.message : 'Printing failed, please try again'
   } finally {
     busy.value = false
   }

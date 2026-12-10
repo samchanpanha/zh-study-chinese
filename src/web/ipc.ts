@@ -120,13 +120,13 @@ function validate<T>(schema: ZodType<T>, payload: unknown): T {
   const result = schema.safeParse(payload ?? {})
   if (!result.success) {
     const first = result.error.issues[0]
-    throw new ValidationError(first?.message ?? '参数不合法')
+    throw new ValidationError(first?.message ?? 'Invalid parameters')
   }
   return result.data
 }
 
 function readAnswers(value: unknown): QuizAnswerInput[] {
-  if (!Array.isArray(value)) throw new ValidationError('答案参数不合法')
+  if (!Array.isArray(value)) throw new ValidationError('Invalid answer parameters')
   return value as QuizAnswerInput[]
 }
 
@@ -228,12 +228,12 @@ function normalizePrintOptions(input: unknown): PrintOptions {
 }
 
 function normalizePrintRequest(payload: unknown): PrintRequest {
-  if (payload === null || typeof payload !== 'object') throw new ValidationError('打印参数不合法')
+  if (payload === null || typeof payload !== 'object') throw new ValidationError('Invalid print parameters')
   const raw = payload as Record<string, unknown>
   const userId = Number(raw.userId)
-  if (!Number.isInteger(userId) || userId <= 0) throw new ValidationError('打印参数不合法')
+  if (!Number.isInteger(userId) || userId <= 0) throw new ValidationError('Invalid print parameters')
   const source = raw.source
-  if (source === null || typeof source !== 'object') throw new ValidationError('打印来源不合法')
+  if (source === null || typeof source !== 'object') throw new ValidationError('Invalid print source')
   const kind = String((source as Record<string, unknown>).kind ?? '')
   const allowed = [
     'practice',
@@ -248,7 +248,7 @@ function normalizePrintRequest(payload: unknown): PrintRequest {
     'oral-card',
     'pinyin-word'
   ]
-  if (!allowed.includes(kind)) throw new ValidationError('打印来源不合法')
+  if (!allowed.includes(kind)) throw new ValidationError('Invalid print source')
   return {
     userId,
     source: source as PrintRequest['source'],
@@ -312,7 +312,7 @@ function readPrintJobPayload(token: string): {
   recorded: boolean
 } {
   const raw = localStorage.getItem(`${PRINT_STORAGE_PREFIX}${token}`)
-  if (!raw) throw new ValidationError('打印任务已过期，请重新预览')
+  if (!raw) throw new ValidationError('The print job expired, please preview again')
   return JSON.parse(raw) as { document: PrintDocument; userId: number; recorded: boolean }
 }
 
@@ -335,7 +335,7 @@ function recordWebPrint(userId: number, doc: PrintDocument): void {
       pages: 0
     })
   } catch (error) {
-    console.warn('[web-print] 记录试卷作品集失败', error)
+    console.warn('[web-print] Failed to record the paper portfolio', error)
   }
 }
 
@@ -348,8 +348,8 @@ const handlers: Record<string, Handler> = {
   },
   [IPC.userDelete]: (payload) => {
     const id = Number(payload.id)
-    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('用户编号不合法')
-    if (listUsers().length <= 1) throw new ValidationError('至少保留一个用户')
+    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('Invalid user ID')
+    if (listUsers().length <= 1) throw new ValidationError('At least one account must remain')
     deleteUser(id)
     return { deleted: true }
   },
@@ -365,46 +365,46 @@ const handlers: Record<string, Handler> = {
   [IPC.knowledgeTree]: (payload) => {
     const subjectId = Number(payload.subjectId)
     const grade = Number(payload.grade)
-    if (!subjectId || !grade) throw new ValidationError('请选择学科和年级')
+    if (!subjectId || !grade) throw new ValidationError('Please select a subject and grade')
     return listKnowledgeTree(subjectId, grade)
   },
 
   [IPC.characterList]: (payload) => {
     const grade = Number(payload.grade)
-    if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new ValidationError('年级不合法')
+    if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new ValidationError('Invalid grade')
     return listCharacters(grade)
   },
   [IPC.characterDetail]: (payload) => {
     const detail = getCharacterDetail(String(payload.char ?? '').trim())
-    if (!detail) throw new ValidationError('汉字不存在')
+    if (!detail) throw new ValidationError('Character not found')
     return detail
   },
   [IPC.characterStrokeData]: async (payload) => {
     const data = await fetchStrokeData(String(payload.char ?? '').trim())
-    if (!data) throw new ValidationError('暂无笔顺动画数据')
+    if (!data) throw new ValidationError('No stroke animation data available')
     return { data }
   },
   [IPC.characterExplain]: async (payload) => {
     const word = String(payload.word ?? '').trim()
-    if (!word) throw new ValidationError('词语不能为空')
+    if (!word) throw new ValidationError('The word cannot be empty')
     return { text: await explainWord(word) }
   },
 
   [IPC.ttsSynthesize]: () => {
-    throw new ValidationError('网页版使用浏览器语音朗读')
+    throw new ValidationError('The web version uses the browser voice for reading aloud')
   },
 
   [IPC.englishWords]: (payload) => {
     if (typeof payload.grade !== 'number' || !Number.isInteger(payload.grade)) {
-      throw new ValidationError('年级不合法')
+      throw new ValidationError('Invalid grade')
     }
-    if (payload.grade < 1 || payload.grade > 6) throw new ValidationError('年级不合法')
+    if (payload.grade < 1 || payload.grade > 6) throw new ValidationError('Invalid grade')
     return listEnglishWords(payload.grade)
   },
 
   [IPC.asrStatus]: () => ({ available: false }),
   [IPC.asrTranscribe]: () => {
-    throw new ValidationError('网页版暂不支持本地语音识别，请使用系统识别或录音回放')
+    throw new ValidationError('Local speech recognition is not supported on the web; use system recognition or replay your recording')
   },
 
   [IPC.questionPage]: (payload) => pageQuestions(validate(questionFilterSchema, payload)),
@@ -412,12 +412,12 @@ const handlers: Record<string, Handler> = {
     createQuestion(validate(questionInputSchema, payload) as NewQuestion),
   [IPC.questionUpdate]: (payload) => {
     const id = Number(payload.id)
-    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('题目编号不合法')
+    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('Invalid question ID')
     return updateQuestion(id, validate(questionInputSchema, payload.input) as NewQuestion)
   },
   [IPC.questionDelete]: (payload) => {
     const id = Number(payload.id)
-    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('题目编号不合法')
+    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('Invalid question ID')
     deleteQuestion(id)
     return { deleted: true }
   },
@@ -427,7 +427,7 @@ const handlers: Record<string, Handler> = {
     createPracticeSession(validate(practiceConfigSchema, payload) as PracticeConfig),
   [IPC.practiceGet]: (payload) => {
     const session = getPracticeSession(Number(payload.userId), Number(payload.recordId))
-    if (!session) throw new ValidationError('练习不存在')
+    if (!session) throw new ValidationError('Practice session not found')
     return session
   },
   [IPC.practiceList]: (payload) =>
@@ -448,7 +448,7 @@ const handlers: Record<string, Handler> = {
   [IPC.practiceGrade]: (payload) => gradeAnswer(validate(gradeSchema, payload)),
   [IPC.practiceResult]: (payload) => {
     const result = getPracticeResult(Number(payload.userId), Number(payload.recordId))
-    if (!result) throw new ValidationError('练习结果不存在')
+    if (!result) throw new ValidationError('Practice result not found')
     return result
   },
 
@@ -459,7 +459,7 @@ const handlers: Record<string, Handler> = {
   },
   [IPC.examGet]: (payload) => {
     const session = getExamSession(Number(payload.userId), Number(payload.recordId))
-    if (!session) throw new ValidationError('考试不存在')
+    if (!session) throw new ValidationError('Exam not found')
     return session
   },
   [IPC.examAnswer]: (payload) => answerExamQuestion(validate(answerSchema, payload)),
@@ -471,7 +471,7 @@ const handlers: Record<string, Handler> = {
     listExamHistory(Number(payload.userId), Number(payload.limit ?? 20)),
   [IPC.examResult]: (payload) => {
     const result = getExamResult(Number(payload.userId), Number(payload.recordId))
-    if (!result) throw new ValidationError('考试结果不存在')
+    if (!result) throw new ValidationError('Exam result not found')
     return result
   },
 
@@ -480,14 +480,14 @@ const handlers: Record<string, Handler> = {
   [IPC.wrongMaster]: (payload) => {
     const id = Number(payload.id)
     const userId = Number(payload.userId)
-    if (!id || !userId) throw new ValidationError('参数不合法')
+    if (!id || !userId) throw new ValidationError('Invalid parameters')
     setMastered(userId, id, Boolean(payload.mastered))
     return { updated: true }
   },
   [IPC.wrongRemove]: (payload) => {
     const id = Number(payload.id)
     const userId = Number(payload.userId)
-    if (!id || !userId) throw new ValidationError('参数不合法')
+    if (!id || !userId) throw new ValidationError('Invalid parameters')
     removeWrong(userId, id)
     return { deleted: true }
   },
@@ -502,12 +502,12 @@ const handlers: Record<string, Handler> = {
   [IPC.incentiveDailyGet]: (payload) => dailyChallenge(Number(payload.userId)),
   [IPC.incentiveDailyAnswer]: (payload) => {
     const userId = Number(payload.userId)
-    if (!userId) throw new ValidationError('参数不合法')
+    if (!userId) throw new ValidationError('Invalid parameters')
     return answerDailyChallenge(userId, payload.answer)
   },
   [IPC.incentiveCalendar]: (payload) => {
     const month = String(payload.month ?? '')
-    if (!/^\d{4}-\d{2}$/.test(month)) throw new ValidationError('月份格式应为 YYYY-MM')
+    if (!/^\d{4}-\d{2}$/.test(month)) throw new ValidationError('Month format should be YYYY-MM')
     return calendar(Number(payload.userId), month)
   },
   [IPC.incentiveGrowth]: (payload) =>
@@ -517,8 +517,8 @@ const handlers: Record<string, Handler> = {
   [IPC.goalSet]: (payload) => {
     const userId = Number(payload.userId)
     const kind = String(payload.kind)
-    if (!userId) throw new ValidationError('参数不合法')
-    if (kind !== 'count' && kind !== 'accuracy') throw new ValidationError('目标类型不合法')
+    if (!userId) throw new ValidationError('Invalid parameters')
+    if (kind !== 'count' && kind !== 'accuracy') throw new ValidationError('Invalid goal type')
     return setWeeklyGoal(userId, kind, Number(payload.target))
   },
 
@@ -625,7 +625,7 @@ const handlers: Record<string, Handler> = {
     recordWebPrint(request.userId, document)
     const token = savePrintJobPayload(document, request.userId, true)
     openPrintRoute(token, 'preview=1&autoprint=1')
-    return { canceled: false, path: '浏览器打印 / 另存为 PDF' }
+    return { canceled: false, path: 'Browser print / Save as PDF' }
   },
   [IPC.printPrint]: async (payload) => {
     const request = normalizePrintRequest(validate(printRequestSchema, payload))
@@ -655,13 +655,13 @@ const handlers: Record<string, Handler> = {
       )
     }
     window.print()
-    return { canceled: false, path: '浏览器打印 / 另存为 PDF' }
+    return { canceled: false, path: 'Browser print / Save as PDF' }
   },
   [IPC.printPreviewPdf]: () => {
-    throw new ValidationError('网页版直接展示排版预览')
+    throw new ValidationError('The web version shows the layout preview directly')
   },
   [IPC.printBatch]: () => {
-    throw new ValidationError('批量导出文件夹仅支持桌面端，请逐份预览或打印保存')
+    throw new ValidationError('Batch export folders are desktop-only; preview or print papers one by one')
   },
 
   [IPC.printTemplateList]: (payload) =>
@@ -682,16 +682,16 @@ export async function invokeWebIpc(channel: string, payload?: unknown): Promise<
     await initBrowserDb()
     const handler = handlers[channel]
     if (!handler) {
-      return { code: 404, message: `未知接口：${channel}` }
+      return { code: 404, message: `Unknown endpoint: ${channel}` }
     }
     const data = await handler((payload ?? {}) as Payload)
-    return { code: 200, message: '成功', data }
+    return { code: 200, message: 'Success', data }
   } catch (error) {
     if (error instanceof ValidationError) {
       return { code: 400, message: error.message }
     }
-    const message = error instanceof Error ? error.message : '操作失败，请稍后重试'
-    console.error(`[web-ipc] ${channel} 失败：`, error)
+    const message = error instanceof Error ? error.message : 'Operation failed, please try again'
+    console.error(`[web-ipc] ${channel} failed:`, error)
     return { code: 500, message }
   }
 }
