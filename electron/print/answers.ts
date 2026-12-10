@@ -23,7 +23,7 @@ function normalizedAlternative(value: string): string {
     .split('|')
     .map((item) => item.trim())
     .filter(Boolean)
-    .join(' 或 ')
+    .join(' or ')
 }
 
 function fillAnswer(value: unknown): string {
@@ -72,11 +72,11 @@ function shortAnswer(value: unknown): string {
   const reference = asText(payload.reference)
   const keywords = asArray(payload.keywords).map((item) => String(item))
   if (reference) return reference
-  if (keywords.length > 0) return keywords.join('、')
+  if (keywords.length > 0) return keywords.join(', ')
   return ''
 }
 
-/** 把题库答案转成答案页可直接排版的文本 */
+/** Turn a stored answer into text ready for the answer page */
 export function formatAnswer(question: PrintSourceQuestion): string {
   const { answer, options, type } = question
   if (type === 'single') {
@@ -84,7 +84,7 @@ export function formatAnswer(question: PrintSourceQuestion): string {
   }
   if (type === 'multiple') {
     const indexes = asArray(answer).filter((item): item is number => typeof item === 'number')
-    return indexes.sort((a, b) => a - b).map(letter).join('、')
+    return indexes.sort((a, b) => a - b).map(letter).join(', ')
   }
   if (type === 'judge') {
     if (typeof answer === 'number') return answer === 0 ? '√' : '×'
@@ -99,7 +99,7 @@ export function formatAnswer(question: PrintSourceQuestion): string {
   if (type === 'short_answer') return shortAnswer(answer)
   if (type === 'pinyin_word') {
     const list = asArray(answer).map((item) => String(item).trim()).filter(Boolean)
-    if (list.length > 0) return list.join('、')
+    if (list.length > 0) return list.join(', ')
     return asText(answer)
   }
   if (type === 'calculation') {

@@ -25,7 +25,7 @@
           <div class="card-head">
             <h2 class="card-title">{{ item.paper.title }}</h2>
             <span v-if="item.paper.grade !== null" class="muted grade">
-              {{ item.paper.grade }}{{ t.practice.grade }}
+              {{ t.common.gradeText(item.paper.grade ?? 1) }}
             </span>
           </div>
 

@@ -158,13 +158,13 @@ const routes: RouteRecordRaw[] = [
     path: '/paper-editor',
     name: 'paper-editor',
     component: () => import('@/views/print/PaperEditorView.vue'),
-    meta: { title: '手动组卷' }
+    meta: { title: 'Paper Editor' }
   },
   {
     path: '/print',
     name: 'print',
     component: () => import('@/views/print/PrintView.vue'),
-    meta: { public: true, title: '打印' }
+    meta: { public: true, title: 'Print' }
   },
   { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]

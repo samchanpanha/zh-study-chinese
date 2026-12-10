@@ -43,8 +43,8 @@
           <span v-if="question.kind === 'judge' && options.judgeStyle === 'bracket'" class="judge-bracket">（&nbsp;&nbsp;&nbsp;&nbsp;）</span>
         </template>
         <span v-if="showChoiceBracket" class="choice-bracket">（&nbsp;&nbsp;&nbsp;&nbsp;）</span>
-        <span v-if="options.showDifficulty" class="question-score">难度 {{ question.difficulty }}</span>
-        <span v-if="options.showScore" class="question-score">（{{ question.score }} 分）</span>
+        <span v-if="options.showDifficulty" class="question-score">Difficulty {{ question.difficulty }}</span>
+        <span v-if="options.showScore" class="question-score">({{ question.score }} pts)</span>
       </span>
     </div>
 
@@ -94,7 +94,7 @@
         </div>
       </div>
       <div class="matching-answer-line">
-        答案：<span v-for="(item, index) in question.left" :key="`a-${index}`">{{ index + 1 }}—（&nbsp;&nbsp;）</span>
+        Answers: <span v-for="(item, index) in question.left" :key="`a-${index}`">{{ index + 1 }}—（&nbsp;&nbsp;）</span>
       </div>
     </div>
 
@@ -129,12 +129,12 @@
     </div>
 
     <div v-else-if="question.kind === 'calc' && question.mode !== 'oral'" class="question-body">
-      <div v-if="question.mode === 'equation'" class="calc-solve">解：</div>
+      <div v-if="question.mode === 'equation'" class="calc-solve">Solution:</div>
       <div class="answer-lines">
         <div v-for="index in question.lines" :key="index" class="p-answer-line" />
       </div>
       <div v-if="question.mode === 'answer'" class="calc-answer-line">
-        答：<span class="calc-line" />
+        Answer: <span class="calc-line" />
       </div>
       <div v-if="options.scratch === 'below'" class="vertical-scratch" />
     </div>

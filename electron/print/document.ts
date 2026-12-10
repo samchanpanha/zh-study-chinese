@@ -21,6 +21,7 @@ import {
   shortLines
 } from './parsers'
 import type { PrintSourceQuestion } from './parsers'
+import { subjectLabel } from '../../shared/constants'
 import type { Paper, Question, QuestionType } from '../../shared/types'
 import type {
   PracticeRow,
@@ -46,84 +47,84 @@ interface Collected {
 
 const SECTION_TITLES: Record<string, Record<string, string>> = {
   语文: {
-    single: '选择题',
-    multiple: '多选题',
-    judge: '判断题',
-    fill: '字词填空',
-    pinyin_word: '看拼音写词语',
-    cloze: '古诗文填空',
-    matching: '连线题',
-    sorting: '排序题',
-    calculation: '计算题',
-    short_answer: '简答题',
-    composition: '习作'
+    single: 'Multiple Choice',
+    multiple: 'Multiple Select',
+    judge: 'True or False',
+    fill: 'Word Fill-in',
+    pinyin_word: 'Write Words from Pinyin',
+    cloze: 'Poem Fill-in',
+    matching: 'Matching',
+    sorting: 'Ordering',
+    calculation: 'Calculation',
+    short_answer: 'Short Answer',
+    composition: 'Composition'
   },
   数学: {
-    single: '选择题',
-    multiple: '多选题',
-    judge: '判断题',
-    fill: '填空题',
-    cloze: '填空题',
-    matching: '连线题',
-    sorting: '排序题',
-    oral: '口算',
-    vertical: '竖式计算',
-    equation: '解方程',
-    calculation: '计算题',
-    short_answer: '解答题'
+    single: 'Multiple Choice',
+    multiple: 'Multiple Select',
+    judge: 'True or False',
+    fill: 'Fill in the Blank',
+    cloze: 'Fill in the Blank',
+    matching: 'Matching',
+    sorting: 'Ordering',
+    oral: 'Oral Math',
+    vertical: 'Vertical Calculation',
+    equation: 'Solve Equations',
+    calculation: 'Calculation',
+    short_answer: 'Problem Solving'
   },
   英语: {
-    single: '选择题',
-    multiple: '多选题',
-    judge: '判断题',
-    fill: '填空题',
-    cloze: '完形填空',
-    matching: '匹配题',
-    sorting: '排序题',
-    calculation: '计算题',
-    short_answer: '书面表达'
+    single: 'Multiple Choice',
+    multiple: 'Multiple Select',
+    judge: 'True or False',
+    fill: 'Fill in the Blank',
+    cloze: 'Cloze',
+    matching: 'Matching',
+    sorting: 'Ordering',
+    calculation: 'Calculation',
+    short_answer: 'Writing'
   }
 }
 
-/** 小学常用大题名，低年级卷面更贴近真实写法 */
+/** Simple section names for the lower grades */
 const PRIMARY_TITLES: Record<string, Record<string, string>> = {
   语文: {
-    single: '选一选',
-    multiple: '选一选',
-    judge: '判一判',
-    fill: '填一填',
-    pinyin_word: '看拼音写词语',
-    cloze: '背一背',
-    matching: '连一连',
-    sorting: '排一排',
-    calculation: '算一算',
-    short_answer: '读一读',
-    composition: '写一写'
+    single: 'Choose',
+    multiple: 'Choose',
+    judge: 'Judge',
+    fill: 'Fill In',
+    pinyin_word: 'Write Words from Pinyin',
+    cloze: 'Recite',
+    matching: 'Match',
+    sorting: 'Order',
+    calculation: 'Calculate',
+    short_answer: 'Read',
+    composition: 'Write'
   },
   数学: {
-    single: '选一选',
-    multiple: '选一选',
-    judge: '判一判',
-    fill: '填一填',
-    cloze: '填一填',
-    matching: '连一连',
-    sorting: '排一排',
-    oral: '算一算',
-    vertical: '算一算',
-    equation: '解一解',
-    calculation: '算一算',
-    short_answer: '解决问题'
+    single: 'Choose',
+    multiple: 'Choose',
+    judge: 'Judge',
+    fill: 'Fill In',
+    cloze: 'Fill In',
+    matching: 'Match',
+    sorting: 'Order',
+    oral: 'Calculate',
+    vertical: 'Calculate',
+    equation: 'Solve',
+    calculation: 'Calculate',
+    short_answer: 'Solve the Problem'
   },
   英语: {
-    single: '选一选',
-    multiple: '选一选',
-    judge: '判一判',
-    fill: '填一填',
-    cloze: '填一填',
-    matching: '配一配',
-    sorting: '排一排',
-    calculation: '算一算',
-    short_answer: '写一写'
+    single: 'Choose',
+    multiple: 'Choose',
+    judge: 'Judge',
+    fill: 'Fill In',
+    cloze: 'Fill In',
+    matching: 'Match Up',
+    sorting: 'Order',
+    calculation: 'Calculate',
+    short_answer: 'Write'
   }
 }
 
@@ -133,7 +134,7 @@ const ORDER: Record<string, string[]> = {
   英语: ['single', 'multiple', 'fill', 'judge', 'cloze', 'matching', 'sorting', 'calculation', 'short_answer']
 }
 
-/** 小学常用分值：按题型给出整题分值 */
+/** Common primary school scores per question type */
 const STANDARD_SCORES: Record<string, Record<string, number>> = {
   语文: { single: 2, multiple: 2, judge: 1, fill: 2, cloze: 2, matching: 2, sorting: 2, calculation: 2, short_answer: 4 },
   数学: { single: 2, multiple: 2, judge: 1, fill: 2, cloze: 2, matching: 2, sorting: 2, short_answer: 5 },
@@ -161,11 +162,25 @@ function subjectNames(): Map<number, string> {
   return new Map(rows.map((row) => [row.id, row.name]))
 }
 
-function cnNumber(value: number): string {
-  const digits = '零一二三四五六七八九十'
-  if (value <= 10) return digits[value] ?? String(value)
-  if (value < 20) return `十${digits[value - 10]}`
-  return String(value)
+const ROMAN: Array<[number, string]> = [
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I']
+]
+
+function sectionNumber(value: number): string {
+  if (value < 1) return String(value)
+  let rest = value
+  let result = ''
+  for (const [amount, symbol] of ROMAN) {
+    while (rest >= amount) {
+      result += symbol
+      rest -= amount
+    }
+  }
+  return result || String(value)
 }
 
 function toSource(question: Question, subjectName: string, score?: number): PrintSourceQuestion {
@@ -206,7 +221,7 @@ function collectBank(source: Extract<PrintSource, { kind: 'bank' }>): Collected 
     (selected[0] ? names.get(selected[0].subjectId) : undefined) ??
     ''
   return {
-    title: `${subjectName || '题库'} · 专项练习`,
+    title: `${subjectLabel(subjectName) || 'Question Bank'} · Focused Practice`,
     subjectName,
     grade: source.filter.grade ?? selected[0]?.grade ?? 1,
     duration: null,
@@ -238,7 +253,7 @@ function collectWrongbook(
     (items[0] ? names.get(items[0].subjectId) : undefined) ??
     ''
   return {
-    title: '错题重练',
+    title: 'Mistake Review',
     subjectName,
     grade: source.grade ?? items[0]?.grade ?? 1,
     duration: null,
@@ -282,7 +297,7 @@ export interface GenerateSourcesInput {
 
 function runGenerate(input: GenerateSourcesInput, subjectName: string): PrintSourceQuestion[] {
   if (!input.types.length) return []
-  if (!subjectName) throw new ValidationError('学科不存在')
+  if (!subjectName) throw new ValidationError('Subject not found')
   const generated = generateCustomQuestions({
     subjectId: input.subjectId,
     subjectName,
@@ -296,7 +311,7 @@ function runGenerate(input: GenerateSourcesInput, subjectName: string): PrintSou
   return mapGenerated(generated, input.subjectId, subjectName, input.grade)
 }
 
-/** 手动组卷编辑器：只生成题目快照，不创建打印任务 */
+/** Paper editor: build only a question snapshot, not a print job */
 export function generateQuestionSources(input: GenerateSourcesInput): PrintSourceQuestion[] {
   return runGenerate(input, subjectNames().get(input.subjectId) ?? '')
 }
@@ -304,7 +319,7 @@ export function generateQuestionSources(input: GenerateSourcesInput): PrintSourc
 function collectCustom(source: Extract<PrintSource, { kind: 'custom' }>): Collected {
   const names = subjectNames()
   const subjectName = names.get(source.subjectId) ?? ''
-  if (!source.types.length) throw new Error('自定义练习至少需要一个题型')
+  if (!source.types.length) throw new Error('Custom practice needs at least one question type')
   const questions = runGenerate(
     {
       subjectId: source.subjectId,
@@ -318,7 +333,7 @@ function collectCustom(source: Extract<PrintSource, { kind: 'custom' }>): Collec
     subjectName
   )
   return {
-    title: `${subjectName} · 自定义练习`,
+    title: `${subjectLabel(subjectName)} · Custom Practice`,
     subjectName,
     grade: source.grade,
     duration: null,
@@ -331,7 +346,7 @@ function collectManual(source: Extract<PrintSource, { kind: 'manual' }>): Collec
   const names = subjectNames()
   const subjectName = names.get(source.subjectId) ?? ''
   return {
-    title: `${subjectName} · 手动组卷`,
+    title: `${subjectLabel(subjectName)} · Manual Paper`,
     subjectName,
     grade: source.grade,
     duration: null,
@@ -346,7 +361,7 @@ function pinyinOf(char: string): string {
   return String(result[0]).trim().toLowerCase()
 }
 
-/** 读取 hanzi-writer-data 的笔画路径，打包后从 asar 内读取同样有效 */
+/** Read stroke paths from hanzi-writer-data; also works from inside asar */
 function hanziGlyphs(chars: string[]): Record<string, string[]> {
   const root = join(app.getAppPath(), 'node_modules', 'hanzi-writer-data')
   const result: Record<string, string[]> = {}
@@ -359,7 +374,7 @@ function hanziGlyphs(chars: string[]): Record<string, string[]> {
         result[char] = data.strokes.filter((item): item is string => typeof item === 'string')
       }
     } catch {
-      // 没有笔画数据时由渲染层回退到楷体
+      // Without stroke data the renderer falls back to a regular font
     }
   }
   return result
@@ -389,7 +404,7 @@ function collectHanzi(source: Extract<PrintSource, { kind: 'hanzi' }>): Collecte
   }
   const sheet: PracticeSheet = {
     kind: 'hanzi',
-    title: `${source.grade} 年级生字练习`,
+    title: `Grade ${source.grade} · Character Practice`,
     grid: source.grid,
     cellMm,
     cellsPerChar,
@@ -434,7 +449,7 @@ function collectEnglish(source: Extract<PrintSource, { kind: 'english' }>): Coll
   if (source.mode === 'dictation') {
     sheet = {
       kind: 'dictation',
-      title: `${source.grade} 年级单词听写`,
+      title: `Grade ${source.grade} · Word Dictation`,
       grid: 'four-line',
       cellMm: 12,
       rows: words.slice(0, 20).map((row, index) => ({
@@ -447,7 +462,7 @@ function collectEnglish(source: Extract<PrintSource, { kind: 'english' }>): Coll
   } else if (source.mode === 'sentence') {
     sheet = {
       kind: 'english-sentence',
-      title: `${source.grade} 年级句子书写`,
+      title: `Grade ${source.grade} · Sentence Writing`,
       grid: 'four-line',
       cellMm: 12,
       rows: words
@@ -466,7 +481,7 @@ function collectEnglish(source: Extract<PrintSource, { kind: 'english' }>): Coll
   } else {
     sheet = {
       kind: 'english-word',
-      title: `${source.grade} 年级单词书写`,
+      title: `Grade ${source.grade} · Word Writing`,
       grid: 'four-line',
       cellMm: 12,
       rows: words.flatMap((row) => [
@@ -507,7 +522,7 @@ function collectOralCard(source: Extract<PrintSource, { kind: 'oral-card' }>): C
     operations: source.operations
   })
   return {
-    title: `${source.grade} 年级口算题卡`,
+    title: `Grade ${source.grade} · Oral Math Card`,
     subjectName,
     grade: source.grade,
     duration: null,
@@ -540,7 +555,7 @@ function collectPinyinWord(
   const count = Math.min(60, Math.max(1, source.count))
   const limit = count * 2
   const db = getDb()
-  // 只使用本年级及以下学过的字组词，避免出现生僻词
+  // Only build words from characters learned in this grade or earlier
   const allowedRows = db
     .prepare('SELECT char FROM ref_hanzi WHERE grade <= ?')
     .all(source.grade) as Array<{ char: string }>
@@ -558,7 +573,7 @@ function collectPinyinWord(
     if (cells.length >= limit) break
   }
 
-  // 单栏一行 4 个词，双栏一行 2 个词，尽量铺满行宽
+  // 4 words per row in one column, 2 in two columns, to fill the width
   const perRow = (options.columns === 2 ? 2 : 4) * 2
   const practiceRows: PracticeRow[] = []
   for (let index = 0; index < cells.length; index += perRow) {
@@ -566,7 +581,7 @@ function collectPinyinWord(
   }
   const sheet: PracticeSheet = {
     kind: 'pinyin-word',
-    title: `${source.grade} 年级看拼音写词语`,
+    title: `Grade ${source.grade} · Write Words from Pinyin`,
     grid: 'pinyin-tian',
     cellMm: source.grade <= 2 ? 18 : 16,
     cellsPerChar: 2,
@@ -588,17 +603,17 @@ function collect(request: PrintRequest): Collected {
   const { source } = request
   if (source.kind === 'practice') {
     const session = getPracticeSession(request.userId, source.recordId)
-    if (!session) throw new Error('练习记录不存在')
+    if (!session) throw new Error('Practice record not found')
     return fromPaper(session.paper, names.get(session.paper.subjectId ?? 0) ?? '')
   }
   if (source.kind === 'exam') {
     const session = getExamSession(request.userId, source.recordId)
-    if (!session) throw new Error('考试记录不存在')
+    if (!session) throw new Error('Exam record not found')
     return fromPaper(session.paper, names.get(session.paper.subjectId ?? 0) ?? '')
   }
   if (source.kind === 'paper') {
     const paper = getPaper(source.paperId)
-    if (!paper) throw new Error('试卷不存在')
+    if (!paper) throw new Error('Paper not found')
     return fromPaper(paper, names.get(paper.subjectId ?? 0) ?? '')
   }
   if (source.kind === 'wrongbook') return collectWrongbook(source, request.userId)
@@ -662,7 +677,7 @@ function buildPrintQuestion(question: PrintSourceQuestion, options: PrintOptions
     return {
       ...common,
       kind: 'judge',
-      optionLabels: ['正确', '错误']
+      optionLabels: ['True', 'False']
     }
   }
   if (question.type === 'fill') {
@@ -754,15 +769,15 @@ function answerNote(
     if (question.type === 'short_answer') {
       const part = Math.max(1, Math.round(score / 3))
       const last = Math.max(1, score - part * 2)
-      return `列式 ${part} 分，计算 ${part} 分，答句 ${last} 分`
+      return `Setup ${part} pts, calculation ${part} pts, answer ${last} pts`
     }
-    if (question.type === 'calculation') return '过程略'
+    if (question.type === 'calculation') return 'Steps omitted'
   }
   if (subjectName === '语文' && question.type === 'short_answer') {
-    return question.knowledgeName === '习作' ? '按内容、结构、语言分档给分' : '答出要点即可得分'
+    return question.knowledgeName === '习作' ? 'Grade by content, structure and language' : 'Award points for the key ideas'
   }
   if (subjectName === '英语' && question.type === 'short_answer') {
-    return '语句通顺、拼写正确'
+    return 'Fluent sentences and correct spelling'
   }
   return undefined
 }
@@ -806,8 +821,8 @@ function buildSections(
     const sectionScore = items.reduce((sum, item) => sum + item.print.score, 0)
     const firstScore = items[0].print.score
     const sameScore = items.every((item) => item.print.score === firstScore)
-    const instruction = items.length > 1 && sameScore ? `每题 ${firstScore} 分` : ''
-    const title = titles[subjectName]?.[key] ?? '题目'
+    const instruction = items.length > 1 && sameScore ? `${firstScore} pts each` : ''
+    const title = titles[subjectName]?.[key] ?? 'Questions'
     items.forEach((item) => {
       no += 1
       item.print.no = no
@@ -822,10 +837,10 @@ function buildSections(
       totalScore += item.print.score
     })
     sections.push({
-      title: `${cnNumber(sectionIndex)}、${title}（${sectionScore} 分）`,
+      title: `${sectionNumber(sectionIndex)}. ${title} (${sectionScore} pts)`,
       instruction,
       questions: items.map((item) => item.print),
-      label: cnNumber(sectionIndex),
+      label: sectionNumber(sectionIndex),
       score: sectionScore
     })
   }
@@ -849,7 +864,7 @@ export function buildPrintDocument(request: PrintRequest): PrintDocument {
     collected.practice === null &&
     request.source.kind !== 'manual'
   ) {
-    throw new Error('没有可打印的题目')
+    throw new Error('No questions to print')
   }
 
   const { sections, answers, totalScore } = buildSections(
@@ -862,7 +877,7 @@ export function buildPrintDocument(request: PrintRequest): PrintDocument {
   const handwritingScore =
     options.handwritingScore > 0 && collected.subjectName === '语文' ? options.handwritingScore : 0
   const score = options.header.totalScore ?? totalScore + handwritingScore
-  const subjectGrade = `${collected.subjectName} · ${collected.grade} 年级`
+  const subjectGrade = `${subjectLabel(collected.subjectName)} · Grade ${collected.grade}`
   const subtitle = title.includes(subjectGrade) ? '' : subjectGrade
 
   return {
@@ -881,6 +896,6 @@ export function buildPrintDocument(request: PrintRequest): PrintDocument {
     practice: collected.practice,
     handwritingScore,
     bonusScore: options.bonusScore > 0 ? options.bonusScore : 0,
-    createdAt: new Date().toLocaleString('zh-CN', { hour12: false })
+    createdAt: new Date().toLocaleString('en-US', { hour12: false })
   }
 }

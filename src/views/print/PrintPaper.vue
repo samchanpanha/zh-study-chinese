@@ -4,7 +4,7 @@
     :class="{ 'has-seal': options.sealLine }"
     :style="{ fontSize: `${(10.5 * options.fontScale).toFixed(2)}pt` }"
   >
-    <div v-if="options.sealLine" class="seal-line" aria-hidden="true">密封线内不要答题</div>
+    <div v-if="options.sealLine" class="seal-line" aria-hidden="true">Do not write inside the seal line</div>
     <header
       v-if="showStudent || document.practice"
       class="paper-head"
@@ -29,23 +29,23 @@
     <table v-if="options.showScoreTable && document.sections.length > 0" class="score-table">
       <thead>
         <tr>
-          <th class="score-label">题号</th>
+          <th class="score-label">No.</th>
           <th v-for="(section, index) in document.sections" :key="index">
             {{ section.label ?? '' }}
           </th>
-          <th v-if="document.handwritingScore">卷面</th>
-          <th>总分</th>
+          <th v-if="document.handwritingScore">Handwriting</th>
+          <th>Total</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="score-label">得分</td>
+          <td class="score-label">Score</td>
           <td v-for="(section, index) in document.sections" :key="index" />
           <td v-if="document.handwritingScore" />
           <td />
         </tr>
         <tr v-if="options.scoreTableReviewer">
-          <td class="score-label">阅卷人</td>
+          <td class="score-label">Grader</td>
           <td v-for="(section, index) in document.sections" :key="index" />
           <td v-if="document.handwritingScore" />
           <td />
@@ -68,8 +68,8 @@
           <div class="section-head" :class="{ 'has-score-box': options.sectionScoreBox }">
             <table v-if="options.sectionScoreBox" class="section-score-box">
               <tbody>
-                <tr><td>得分</td><td /></tr>
-                <tr v-if="options.scoreTableReviewer"><td>阅卷人</td><td /></tr>
+                <tr><td>Score</td><td /></tr>
+                <tr v-if="options.scoreTableReviewer"><td>Grader</td><td /></tr>
               </tbody>
             </table>
             <div class="section-head-text">
@@ -138,7 +138,7 @@
         />
 
         <div v-if="options.graphPaper !== 'none'" class="graph-block">
-          <h2 class="section-title">作图区</h2>
+          <h2 class="section-title">Drawing Area</h2>
           <div
             class="graph-area"
             :class="`is-${options.graphPaper}`"
@@ -147,7 +147,7 @@
         </div>
 
         <div v-if="document.bonusScore" class="bonus-block">
-          <h2 class="section-title">附加题（{{ document.bonusScore }} 分）</h2>
+          <h2 class="section-title">Bonus Question ({{ document.bonusScore }} pts)</h2>
           <div class="answer-lines">
             <div v-for="index in 6" :key="index" class="p-answer-line" />
           </div>
@@ -167,13 +167,13 @@
               stroke-width="0.2"
             />
           </svg>
-          <p class="ruler-text">打印请选 100%（实际大小），此尺为 50mm</p>
+          <p class="ruler-text">Print at 100% (actual size); this ruler is 50 mm</p>
         </div>
       </div>
     </template>
 
     <section v-if="showAnswer" class="answer-page">
-      <h2 class="answer-title">参考答案</h2>
+      <h2 class="answer-title">Answer Key</h2>
       <div class="answer-grid" :class="{ 'is-wide': answerColumns === 2 }">
         <div v-for="item in document.answers" :key="item.no" class="answer-item">
           <span class="answer-no">{{ item.no }}.</span>
@@ -192,7 +192,7 @@
     <AnswerSheet v-if="showSheet" :document="document" />
 
     <section v-if="options.scratch === 'page'" class="scratch-page">
-      <h2 class="answer-title">草稿区</h2>
+      <h2 class="answer-title">Scratch Area</h2>
     </section>
   </article>
 </template>
@@ -218,24 +218,24 @@ const metaLine = computed(() => {
   const { subtitle, meta } = props.document
   const parts: string[] = []
   if (subtitle) parts.push(subtitle)
-  if (meta.duration) parts.push(`时间：${meta.duration} 分钟`)
+  if (meta.duration) parts.push(`Time: ${meta.duration} min`)
   if (meta.totalScore) {
     parts.push(
       props.document.bonusScore
-        ? `满分：${meta.totalScore} + ${props.document.bonusScore} 分`
-        : `满分：${meta.totalScore} 分`
+        ? `Total: ${meta.totalScore} + ${props.document.bonusScore} pts`
+        : `Total: ${meta.totalScore} pts`
     )
   }
-  if (meta.questionCount) parts.push(`共 ${meta.questionCount} 题`)
+  if (meta.questionCount) parts.push(`${meta.questionCount} questions`)
   return parts.join(' · ')
 })
 const isCopybook = computed<boolean>(
   () => options.value.template === 'copybook' || props.document.practice !== null
 )
 const infoItems = computed<string[]>(() => {
-  const items = ['姓名：____________', '班级：____________']
-  if (!isCopybook.value) items.push('学号：____________')
-  items.push(isCopybook.value ? '日期：____________' : '得分：____________')
+  const items = ['Name: ____________', 'Class: ____________']
+  if (!isCopybook.value) items.push('Student ID: ____________')
+  items.push(isCopybook.value ? 'Date: ____________' : 'Score: ____________')
   return items
 })
 const answerColumns = computed<number>(() =>

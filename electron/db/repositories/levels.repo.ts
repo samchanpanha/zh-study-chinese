@@ -20,13 +20,13 @@ const PASS_RATE = 80
 const LEVEL_QUESTION_COUNT = 10
 
 function assertScope(userId: number, subjectId: number, grade: number): void {
-  if (!Number.isInteger(userId) || userId <= 0) throw new ValidationError('用户编号不合法')
-  if (!Number.isInteger(subjectId) || subjectId <= 0) throw new ValidationError('学科编号不合法')
-  if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new ValidationError('年级不合法')
+  if (!Number.isInteger(userId) || userId <= 0) throw new ValidationError('Invalid user ID')
+  if (!Number.isInteger(subjectId) || subjectId <= 0) throw new ValidationError('Invalid subject ID')
+  if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new ValidationError('Invalid grade')
 }
 
 function assertLevelIndex(levelIndex: number): void {
-  if (!Number.isInteger(levelIndex) || levelIndex < 0) throw new ValidationError('关卡编号不合法')
+  if (!Number.isInteger(levelIndex) || levelIndex < 0) throw new ValidationError('Invalid level number')
 }
 
 export function listLevels(userId: number, subjectId: number, grade: number): LevelNode[] {
@@ -81,11 +81,11 @@ export function startLevel(
   assertLevelIndex(levelIndex)
 
   const node = listLevels(userId, subjectId, grade)[levelIndex]
-  if (!node) throw new ValidationError('关卡不存在')
-  if (node.status === 'locked') throw new ValidationError('请先通过前一关')
+  if (!node) throw new ValidationError('Level not found')
+  if (node.status === 'locked') throw new ValidationError('Clear the previous level first')
 
   const questions = pickQuestions(subjectId, grade, LEVEL_QUESTION_COUNT, [node.knowledgeId])
-  if (questions.length === 0) throw new ValidationError('本关暂无可用题目')
+  if (questions.length === 0) throw new ValidationError('No questions available for this level')
 
   return { subjectId, levelIndex, name: node.name, questions }
 }
@@ -101,12 +101,12 @@ export function submitLevel(
   assertLevelIndex(levelIndex)
 
   const nodes = listLevels(userId, subjectId, grade)
-  if (!nodes[levelIndex]) throw new ValidationError('关卡不存在')
-  if (answers.length === 0) throw new ValidationError('请先作答')
+  if (!nodes[levelIndex]) throw new ValidationError('Level not found')
+  if (answers.length === 0) throw new ValidationError('Please answer first')
 
   const questions = answers.map((item) => {
     const question = getQuestion(item.questionId)
-    if (!question) throw new ValidationError('题目不存在')
+    if (!question) throw new ValidationError('Question not found')
     return question
   })
 

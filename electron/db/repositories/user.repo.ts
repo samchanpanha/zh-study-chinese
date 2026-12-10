@@ -107,9 +107,9 @@ export function createUser(input: {
   role?: User['role']
 }): User {
   const name = input.name?.trim()
-  if (!name) throw new Error('请填写姓名')
+  if (!name) throw new Error('Please enter a name')
   const grade = Number(input.grade)
-  if (!Number.isInteger(grade) || grade < 1) throw new Error('请选择年级')
+  if (!Number.isInteger(grade) || grade < 1) throw new Error('Please select a grade')
   const result = getDb()
     .prepare(
       `INSERT INTO user(name, avatar, stage, grade, pin, role) VALUES (?, ?, ?, ?, ?, ?)`
@@ -136,9 +136,9 @@ export function updateUser(
   }
 ): User {
   const current = getUser(id)
-  if (!current) throw new Error('用户不存在')
+  if (!current) throw new Error('Account not found')
   const name = patch.name?.trim() ?? current.name
-  if (!name) throw new Error('请填写姓名')
+  if (!name) throw new Error('Please enter a name')
   const grade = patch.grade ?? current.grade
   const stage = patch.stage ?? current.stage
   const avatar = patch.avatar === undefined ? current.avatar : patch.avatar

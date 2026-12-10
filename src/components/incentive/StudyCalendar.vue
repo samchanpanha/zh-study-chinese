@@ -9,7 +9,7 @@
           size="small"
           text
           rounded
-          aria-label="上一月"
+          aria-label="Previous month"
           @click="shiftMonth(-1)"
         />
         <Button
@@ -17,7 +17,7 @@
           size="small"
           text
           rounded
-          aria-label="下一月"
+          aria-label="Next month"
           @click="shiftMonth(1)"
         />
       </div>
@@ -70,7 +70,7 @@ interface CalendarCell {
 
 const props = defineProps<{ userId: number }>()
 
-const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const month = ref(currentMonth())
 const days = ref<StudyCalendarDay[]>([])
@@ -82,7 +82,7 @@ let requestToken = 0
 
 const monthLabel = computed(() => {
   const [year, monthNumber] = month.value.split('-').map(Number)
-  return `${year} 年 ${monthNumber} 月`
+  return `${year} / ${monthNumber}`
 })
 
 const records = computed(() => new Map(days.value.map((day) => [day.date, day])))

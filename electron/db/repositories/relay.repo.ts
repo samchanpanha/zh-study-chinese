@@ -135,7 +135,7 @@ function settleRelay(
 }
 
 export function listRelayMatches(userId: number, limit = 10): RelayMatch[] {
-  const uid = assertId(userId, '账号不正确')
+  const uid = assertId(userId, 'Invalid account')
   const size = Math.min(50, Math.max(1, Number(limit) || 10))
   const rows = getDb()
     .prepare(
@@ -154,35 +154,35 @@ export function createRelayMatch(input: {
   count: number
   turnSeconds: number
 }): RelayMatch {
-  const userA = assertId(input.userA, '账号不正确')
-  const userB = assertId(input.userB, '账号不正确')
-  if (userA === userB) throw new ValidationError('不能和自己对战')
+  const userA = assertId(input.userA, 'Invalid account')
+  const userB = assertId(input.userB, 'Invalid account')
+  if (userA === userB) throw new ValidationError('You cannot play against yourself')
 
-  const subjectId = assertId(input.subjectId, '请选择学科')
+  const subjectId = assertId(input.subjectId, 'Please select a subject')
   const grade = Number(input.grade)
-  if (!Number.isInteger(grade) || grade <= 0) throw new ValidationError('年级不正确')
+  if (!Number.isInteger(grade) || grade <= 0) throw new ValidationError('Invalid grade')
 
   const count = Number(input.count)
   if (!Number.isInteger(count) || count < 5 || count > 20) {
-    throw new ValidationError('题量需在 5 到 20 之间')
+    throw new ValidationError('Question count must be between 5 and 20')
   }
 
   const turnSeconds = Number(input.turnSeconds)
   if (turnSeconds !== 15 && turnSeconds !== 30 && turnSeconds !== 60) {
-    throw new ValidationError('回合时长只能是 15、30 或 60 秒')
+    throw new ValidationError('Turn duration must be 15, 30 or 60 seconds')
   }
 
   const db = getDb()
   const users = db
     .prepare('SELECT COUNT(*) AS n FROM user WHERE id IN (?, ?)')
     .get(userA, userB) as { n: number }
-  if (users.n < 2) throw new ValidationError('账号不存在')
+  if (users.n < 2) throw new ValidationError('Account not found')
 
   const subject = getSubject(subjectId)
-  if (!subject) throw new ValidationError('学科不存在')
+  if (!subject) throw new ValidationError('Subject not found')
 
   const questions = pickQuestions(subjectId, grade, count)
-  if (questions.length === 0) throw new ValidationError('当前条件暂无可用题目')
+  if (questions.length === 0) throw new ValidationError('No questions available for these conditions')
 
   const result = db
     .prepare(
@@ -201,14 +201,14 @@ export function createRelayMatch(input: {
     )
 
   const created = rowById(Number(result.lastInsertRowid))
-  if (!created) throw new ValidationError('对局不存在')
+  if (!created) throw new ValidationError('Match not found')
   return mapMatch(created)
 }
 
 export function getRelayMatch(matchId: number): RelayQuestionState {
-  const id = assertId(matchId, '对局不存在')
+  const id = assertId(matchId, 'Match not found')
   const row = rowById(id)
-  if (!row) throw new ValidationError('对局不存在')
+  if (!row) throw new ValidationError('Match not found')
 
   const match = mapMatch(row)
   let question: Question | null = null
@@ -226,23 +226,23 @@ export function answerRelayTurn(input: {
   answer: unknown
   timeout?: boolean
 }): RelayTurnOutcome {
-  const matchId = assertId(input.matchId, '对局不存在')
-  const userId = assertId(input.userId, '账号不正确')
+  const matchId = assertId(input.matchId, 'Match not found')
+  const userId = assertId(input.userId, 'Invalid account')
 
   const db = getDb()
   const row = rowById(matchId)
-  if (!row) throw new ValidationError('对局不存在')
-  if (row.status !== 'running') throw new ValidationError('对局已结束')
+  if (!row) throw new ValidationError('Match not found')
+  if (row.status !== 'running') throw new ValidationError('Match has ended')
   if (userId !== row.user_a && userId !== row.user_b) {
-    throw new ValidationError('你不是本局参与者')
+    throw new ValidationError('You are not a player in this match')
   }
 
   const currentUserId = row.current_index % 2 === 0 ? row.user_a : row.user_b
-  if (userId !== currentUserId) throw new ValidationError('还没轮到你作答')
+  if (userId !== currentUserId) throw new ValidationError('It is not your turn yet')
 
   const questions = decodeQuestions(row.payload)
   const question = questions[row.current_index]
-  if (!question) throw new ValidationError('对局不存在')
+  if (!question) throw new ValidationError('Match not found')
 
   const timeout = input.timeout === true
   const answer = timeout ? null : input.answer
@@ -285,15 +285,15 @@ export function answerRelayTurn(input: {
 }
 
 export function voidRelayMatch(matchId: number, userId: number): RelayQuestionState {
-  const id = assertId(matchId, '对局不存在')
-  const uid = assertId(userId, '账号不正确')
+  const id = assertId(matchId, 'Match not found')
+  const uid = assertId(userId, 'Invalid account')
 
   const db = getDb()
   const row = rowById(id)
-  if (!row) throw new ValidationError('对局不存在')
-  if (row.status !== 'running') throw new ValidationError('对局已结束')
+  if (!row) throw new ValidationError('Match not found')
+  if (row.status !== 'running') throw new ValidationError('Match has ended')
   if (uid !== row.user_a && uid !== row.user_b) {
-    throw new ValidationError('你不是本局参与者')
+    throw new ValidationError('You are not a player in this match')
   }
 
   db.prepare(

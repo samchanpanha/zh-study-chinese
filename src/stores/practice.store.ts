@@ -85,7 +85,7 @@ export const usePracticeStore = defineStore('practice', () => {
   }
 
   async function finish(): Promise<SessionResult> {
-    if (!session.value) throw new Error('练习尚未开始')
+    if (!session.value) throw new Error('Practice has not started')
     const durationSec = Math.round((Date.now() - startedAt.value) / 1000)
     const finished = await practiceApi.finish(session.value.record.userId, session.value.record.id, durationSec)
     result.value = finished

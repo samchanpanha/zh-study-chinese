@@ -1,10 +1,10 @@
 <template>
   <div class="print-options">
     <section class="form-block">
-      <h4>纸张与版式</h4>
+      <h4>Paper & Layout</h4>
       <div class="form-grid">
         <label class="field">
-          <span>卷型预设</span>
+          <span>Paper Preset</span>
           <Select
             v-model="options.paperKind"
             :options="PAPER_KIND_OPTIONS"
@@ -14,22 +14,22 @@
           />
         </label>
         <label class="field">
-          <span>版式预设</span>
+          <span>Layout Preset</span>
           <Select
             v-model="layoutPreset"
             :options="LAYOUT_PRESETS"
             option-label="label"
             option-value="value"
             size="small"
-            placeholder="自定义"
+            placeholder="Custom"
           />
         </label>
         <label class="field">
-          <span>纸张</span>
+          <span>Paper Size</span>
           <Select v-model="options.size" :options="SIZE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>方向</span>
+          <span>Orientation</span>
           <Select
             v-model="options.orientation"
             :options="ORIENTATION_OPTIONS"
@@ -39,7 +39,7 @@
           />
         </label>
         <label v-if="canColumns" class="field">
-          <span>栏数</span>
+          <span>Columns</span>
           <Select
             v-model.number="options.columns"
             :options="COLUMN_OPTIONS"
@@ -49,7 +49,7 @@
           />
         </label>
         <label v-if="!practice" class="field">
-          <span>模板</span>
+          <span>Template</span>
           <Select
             v-model="options.template"
             :options="TEMPLATE_OPTIONS"
@@ -59,7 +59,7 @@
           />
         </label>
         <label class="field">
-          <span>字号</span>
+          <span>Font Size</span>
           <Select
             v-model.number="options.fontScale"
             :options="FONT_OPTIONS"
@@ -69,7 +69,7 @@
           />
         </label>
         <label v-if="sourceKind === 'hanzi'" class="field">
-          <span>字格</span>
+          <span>Character Grid</span>
           <Select
             v-model="hanziGrid"
             :options="GRID_OPTIONS"
@@ -79,7 +79,7 @@
           />
         </label>
         <label v-if="sourceKind === 'english'" class="field">
-          <span>内容</span>
+          <span>Content</span>
           <Select
             v-model="englishMode"
             :options="ENGLISH_OPTIONS"
@@ -92,29 +92,29 @@
     </section>
 
     <section v-if="!practice" class="form-block">
-      <h4>打印内容</h4>
+      <h4>Print Content</h4>
       <div class="check-row">
-        <label class="check"><Checkbox v-model="options.parts" value="student" />学生卷</label>
-        <label class="check"><Checkbox v-model="options.parts" value="answer" />答案页</label>
-        <label class="check"><Checkbox v-model="options.parts" value="answerSheet" />答题卡</label>
+        <label class="check"><Checkbox v-model="options.parts" value="student" />Student Paper</label>
+        <label class="check"><Checkbox v-model="options.parts" value="answer" />Answer Page</label>
+        <label class="check"><Checkbox v-model="options.parts" value="answerSheet" />Answer Sheet</label>
       </div>
       <div class="check-row">
-        <label class="check"><Checkbox v-model="options.showScore" binary />显示分值</label>
-        <label class="check"><Checkbox v-model="options.showDifficulty" binary />显示难度</label>
-        <label class="check"><Checkbox v-model="options.showSolution" binary />答案附解析</label>
-        <label class="check"><Checkbox v-model="options.pageNumber" binary />页脚页码</label>
-        <label class="check"><Checkbox v-model="options.showScoreTable" binary />得分统计表</label>
+        <label class="check"><Checkbox v-model="options.showScore" binary />Show Scores</label>
+        <label class="check"><Checkbox v-model="options.showDifficulty" binary />Show Difficulty</label>
+        <label class="check"><Checkbox v-model="options.showSolution" binary />Explanations in Answers</label>
+        <label class="check"><Checkbox v-model="options.pageNumber" binary />Page Numbers</label>
+        <label class="check"><Checkbox v-model="options.showScoreTable" binary />Score Table</label>
         <label v-if="options.showScoreTable" class="check">
-          <Checkbox v-model="options.scoreTableReviewer" binary />阅卷人行
+          <Checkbox v-model="options.scoreTableReviewer" binary />Grader Row
         </label>
-        <label class="check"><Checkbox v-model="options.sectionScoreBox" binary />大题得分框</label>
-        <label class="check"><Checkbox v-model="options.sealLine" binary />左侧密封线</label>
-        <label class="check"><Checkbox v-model="options.answerStandard" binary />答案附评分标准</label>
-        <label class="check"><Checkbox v-model="options.printRuler" binary />打印校准尺</label>
+        <label class="check"><Checkbox v-model="options.sectionScoreBox" binary />Section Score Boxes</label>
+        <label class="check"><Checkbox v-model="options.sealLine" binary />Seal Line on the Left</label>
+        <label class="check"><Checkbox v-model="options.answerStandard" binary />Scoring Guide in Answers</label>
+        <label class="check"><Checkbox v-model="options.printRuler" binary />Print Ruler</label>
       </div>
       <div class="form-grid">
         <label class="field">
-          <span>分值方案</span>
+          <span>Score Scheme</span>
           <Select
             v-model="options.scoreScheme"
             :options="SCORE_SCHEME_OPTIONS"
@@ -124,7 +124,7 @@
           />
         </label>
         <label class="field">
-          <span>大题命名</span>
+          <span>Section Names</span>
           <Select
             v-model="options.sectionNaming"
             :options="SECTION_NAMING_OPTIONS"
@@ -134,7 +134,7 @@
           />
         </label>
         <label class="field">
-          <span>卷面书写分（语文）</span>
+          <span>Handwriting Score (Chinese)</span>
           <Select
             v-model.number="options.handwritingScore"
             :options="HANDWRITING_OPTIONS"
@@ -144,7 +144,7 @@
           />
         </label>
         <label class="field">
-          <span>附加题</span>
+          <span>Bonus Question</span>
           <Select
             v-model.number="options.bonusScore"
             :options="BONUS_OPTIONS"
@@ -157,22 +157,22 @@
     </section>
 
     <section v-if="!practice" class="form-block">
-      <h4>答题区</h4>
+      <h4>Answer Space</h4>
       <div class="form-grid">
         <label class="field">
-          <span>留白</span>
+          <span>Answer Lines</span>
           <Select v-model="options.answerLines" :options="LINE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>竖式草稿</span>
+          <span>Vertical Calculation Space</span>
           <Select v-model="options.scratch" :options="SCRATCH_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>判断题</span>
+          <span>True / False Style</span>
           <Select v-model="options.judgeStyle" :options="JUDGE_OPTIONS" option-label="label" option-value="value" size="small" />
         </label>
         <label class="field">
-          <span>选项排列</span>
+          <span>Option Layout</span>
           <Select
             v-model="options.choiceColumns"
             :options="CHOICE_COLUMN_OPTIONS"
@@ -182,7 +182,7 @@
           />
         </label>
         <label class="field">
-          <span>填空宽度</span>
+          <span>Blank Width</span>
           <Select
             v-model.number="options.blankScale"
             :options="BLANK_OPTIONS"
@@ -192,7 +192,7 @@
           />
         </label>
         <label class="field">
-          <span>口算每行</span>
+          <span>Oral Questions per Row</span>
           <Select
             v-model.number="options.oralColumns"
             :options="ORAL_COLUMN_OPTIONS"
@@ -202,7 +202,7 @@
           />
         </label>
         <label class="field">
-          <span>竖式每行</span>
+          <span>Vertical Calculations per Row</span>
           <Select
             v-model.number="options.verticalColumns"
             :options="VERTICAL_COLUMN_OPTIONS"
@@ -212,7 +212,7 @@
           />
         </label>
         <label class="field">
-          <span>卷末作图区</span>
+          <span>Drawing Area at End</span>
           <Select
             v-model="options.graphPaper"
             :options="GRAPH_PAPER_OPTIONS"
@@ -222,7 +222,7 @@
           />
         </label>
         <label v-if="options.graphPaper !== 'none'" class="field">
-          <span>作图区高度</span>
+          <span>Drawing Area Height</span>
           <Select
             v-model.number="options.graphPaperHeight"
             :options="GRAPH_HEIGHT_OPTIONS"
@@ -232,7 +232,7 @@
           />
         </label>
         <label class="field">
-          <span>作文格每行</span>
+          <span>Essay Cells per Row</span>
           <Select
             v-model.number="options.essayColumns"
             :options="ESSAY_COLUMN_OPTIONS"
@@ -242,7 +242,7 @@
           />
         </label>
         <label class="field">
-          <span>作文格边长</span>
+          <span>Essay Cell Size</span>
           <Select
             v-model.number="options.essayCellMm"
             :options="ESSAY_CELL_OPTIONS"
@@ -253,44 +253,44 @@
         </label>
       </div>
       <div class="check-row">
-        <label class="check"><Checkbox v-model="options.essayMark" binary />作文格每 100 字刻度</label>
+        <label class="check"><Checkbox v-model="options.essayMark" binary />Essay Grid Marks Every 100 Characters</label>
       </div>
     </section>
 
     <section class="form-block">
-      <h4>卷头</h4>
+      <h4>Header</h4>
       <div class="form-grid">
         <label class="field">
-          <span>学校</span>
-          <InputText v-model="options.header.school" size="small" placeholder="可不填" />
+          <span>School</span>
+          <InputText v-model="options.header.school" size="small" placeholder="Optional" />
         </label>
         <label v-if="showTitle" class="field">
-          <span>标题</span>
+          <span>Title</span>
           <InputText v-model="options.header.title" size="small" :placeholder="titlePlaceholder" />
         </label>
         <label class="field">
-          <span>时间（分钟）</span>
-          <InputNumber v-model="options.header.duration" size="small" :min="0" :max="300" placeholder="可不填" />
+          <span>Time (minutes)</span>
+          <InputNumber v-model="options.header.duration" size="small" :min="0" :max="300" placeholder="Optional" />
         </label>
         <label class="field">
-          <span>满分</span>
-          <InputNumber v-model="options.header.totalScore" size="small" :min="0" :max="300" placeholder="自动计算" />
+          <span>Total Score</span>
+          <InputNumber v-model="options.header.totalScore" size="small" :min="0" :max="300" placeholder="Auto" />
         </label>
         <label class="field wide">
-          <span>卷首说明 / 注意事项</span>
+          <span>Instructions / Notes</span>
           <Textarea
             v-model="options.header.notice"
             size="small"
             rows="2"
             auto-resize
-            placeholder="如：本试卷共 4 页，满分 100 分，时间 90 分钟。"
+            placeholder="e.g. 4 pages, 100 points, 90 minutes."
           />
         </label>
       </div>
       <div class="check-row">
-        <label class="check"><Checkbox v-model="options.header.infoLine" binary />姓名 / 班级 / 学号栏</label>
+        <label class="check"><Checkbox v-model="options.header.infoLine" binary />Name / Class / Student ID Fields</label>
         <label v-if="options.header.infoLine" class="check">
-          位置
+          Position
           <Select
             v-model="options.header.infoLayout"
             :options="HEADER_INFO_OPTIONS"
@@ -359,7 +359,7 @@ const props = withDefaults(
     subject: '',
     grade: 1,
     showTitle: true,
-    titlePlaceholder: '默认使用来源标题'
+    titlePlaceholder: 'Use source title by default'
   }
 )
 

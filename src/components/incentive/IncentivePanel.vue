@@ -16,7 +16,7 @@
             {{ t.incentive.maxLevel }}
           </span>
           <span v-else class="remain num">
-            {{ t.incentive.nextLevel(remaining) }}{{ t.incentive.points }}
+            {{ t.incentive.nextLevel(remaining) }}
           </span>
         </div>
         <div class="progress">

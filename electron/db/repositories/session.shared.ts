@@ -325,7 +325,7 @@ export function buildResult(
   const graded = correctCount + wrongCount
 
   return {
-    title: title || paper?.title || '练习',
+    title: title || paper?.title || 'Practice',
     type: recordType,
     recordId,
     questionCount: items.length,

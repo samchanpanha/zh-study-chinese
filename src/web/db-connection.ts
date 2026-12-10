@@ -24,7 +24,7 @@ function openIdb(): Promise<IDBDatabase> {
       }
     }
     req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error ?? new Error('无法打开浏览器本地数据库'))
+    req.onerror = () => reject(req.error ?? new Error('Cannot open the browser local database'))
   })
 }
 
@@ -55,7 +55,7 @@ async function writeUserDbBytes(bytes: Uint8Array): Promise<void> {
       tx.onerror = () => reject(tx.error)
     })
   } catch (error) {
-    console.warn('[web-db] 保存本地学习记录失败', error)
+    console.warn('[web-db] Failed to save local study records', error)
   }
 }
 
@@ -83,10 +83,10 @@ async function fetchBankBytes(): Promise<Uint8Array> {
   const gzUrl = new URL('./bank.db.gz', window.location.href).href
   const response = await fetch(gzUrl)
   if (!response.ok) {
-    throw new Error(`题库加载失败（HTTP ${response.status}）`)
+    throw new Error(`Failed to load the question bank (HTTP ${response.status})`)
   }
   if (!response.body || typeof DecompressionStream === 'undefined') {
-    throw new Error('当前浏览器不支持题库解压，请使用最新版 Chrome / Edge / Safari')
+    throw new Error('This browser cannot decompress the question bank. Please use the latest Chrome / Edge / Safari')
   }
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const buffer = await new Response(stream).arrayBuffer()
@@ -138,7 +138,7 @@ function attachBankDatabase(SQL: SqlJsStatic, target: SqlJsDatabase, bankBytes: 
   const srcPtr = (sourceBankDb as unknown as { db: number }).db
   const backup = backupInit(destPtr, 'bank', srcPtr, 'main')
   if (!backup) {
-    throw new Error('题库内存挂载失败')
+    throw new Error('Failed to mount the question bank in memory')
   }
   try {
     backupStep(backup, -1)
@@ -192,12 +192,12 @@ export function initBrowserDb(): Promise<DatabaseLike> {
 }
 
 export function getDb(): DatabaseLike {
-  if (!userDbWrapper) throw new Error('浏览器数据库尚未初始化')
+  if (!userDbWrapper) throw new Error('Browser database is not initialized')
   return userDbWrapper
 }
 
 export function getBankDb(): DatabaseLike {
-  if (!bankDbWrapper) throw new Error('题库数据库尚未初始化')
+  if (!bankDbWrapper) throw new Error('Question bank database is not initialized')
   return bankDbWrapper
 }
 

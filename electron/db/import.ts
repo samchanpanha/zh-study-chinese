@@ -1,7 +1,12 @@
 import Papa from 'papaparse'
 import { getDb } from './connection'
 import { createQuestion } from './repositories/question.repo'
+import { SUBJECT_LABELS } from '../../shared/constants'
 import type { ImportPreview, ImportResult, QuestionAnswer, QuestionType } from '../../shared/types'
+
+const SUBJECT_ALIASES: Record<string, string> = Object.fromEntries(
+  Object.entries(SUBJECT_LABELS).map(([key, label]) => [label.toLowerCase(), key] as const)
+)
 
 const HEADER_ALIASES: Record<string, string> = {
   学科: 'subject',
@@ -78,7 +83,7 @@ function parseOptions(value: unknown): unknown {
 
 function parseAnswer(type: QuestionType, value: unknown, options: unknown): QuestionAnswer {
   const raw = typeof value === 'string' ? value.trim() : value
-  if (raw === undefined || raw === null || raw === '') throw new Error('答案为空')
+  if (raw === undefined || raw === null || raw === '') throw new Error('Answer is empty')
 
   if (type === 'single' || type === 'judge') {
     if (typeof raw === 'number') return raw
@@ -128,7 +133,7 @@ function parseAnswer(type: QuestionType, value: unknown, options: unknown): Ques
 
 function parseRows(raw: string, fileName: string): Record<string, unknown>[] {
   const trimmed = raw.trim()
-  if (!trimmed) throw new Error('文件内容为空')
+  if (!trimmed) throw new Error('File content is empty')
 
   let rows: Record<string, unknown>[]
 
@@ -138,7 +143,7 @@ function parseRows(raw: string, fileName: string): Record<string, unknown>[] {
     else if (parsed && typeof parsed === 'object' && Array.isArray((parsed as { questions?: unknown }).questions)) {
       rows = (parsed as { questions: Record<string, unknown>[] }).questions
     } else {
-      throw new Error('JSON 结构不正确，应为数组或 { questions: [...] }')
+      throw new Error('Invalid JSON structure; expected an array or { questions: [...] }')
     }
   } else {
     const result = Papa.parse<Record<string, unknown>>(trimmed, {
@@ -146,7 +151,7 @@ function parseRows(raw: string, fileName: string): Record<string, unknown>[] {
       skipEmptyLines: true
     })
     if (result.errors.length > 0 && result.data.length === 0) {
-      throw new Error(`CSV 解析失败：${result.errors[0].message}`)
+      throw new Error(`CSV parsing failed: ${result.errors[0].message}`)
     }
     rows = result.data
   }
@@ -156,7 +161,7 @@ function parseRows(raw: string, fileName: string): Record<string, unknown>[] {
 
 export function parseImportSource(raw: string, fileName: string): ImportPreview {
   const normalized = parseRows(raw, fileName)
-  if (normalized.length === 0) throw new Error('没有解析到有效题目，请检查表头与内容')
+  if (normalized.length === 0) throw new Error('No valid questions parsed; check the headers and content')
 
   return {
     kind: 'questions',
@@ -186,18 +191,19 @@ export function commitImport(rows: Record<string, unknown>[]): ImportResult {
     const row = normalizeRow(raw)
     try {
       const subjectName = String(row.subject ?? '数学').trim()
-      const subjectId = subjectByName.get(subjectName)
-      if (!subjectId) throw new Error(`未知学科：${subjectName}`)
+      const subjectKey = SUBJECT_ALIASES[subjectName.toLowerCase()] ?? subjectName
+      const subjectId = subjectByName.get(subjectKey)
+      if (!subjectId) throw new Error(`Unknown subject: ${subjectName}`)
 
       const typeKey = String(row.type ?? 'single').trim()
       const type = TYPE_ALIASES[typeKey]
-      if (!type) throw new Error(`未知题型：${typeKey}`)
+      if (!type) throw new Error(`Unknown question type: ${typeKey}`)
 
       const grade = Number(row.grade ?? 1)
-      if (!Number.isInteger(grade) || grade < 1 || grade > 12) throw new Error('年级不合法')
+      if (!Number.isInteger(grade) || grade < 1 || grade > 12) throw new Error('Invalid grade')
 
       const stem = String(row.stem ?? '').trim()
-      if (!stem) throw new Error('题干为空')
+      if (!stem) throw new Error('Question text is empty')
 
       const options = parseOptions(row.options)
       const answer = parseAnswer(type, row.answer, options)
@@ -213,13 +219,13 @@ export function commitImport(rows: Record<string, unknown>[]): ImportResult {
         answer,
         solution: row.solution ? String(row.solution) : null,
         score: 2,
-        source: '批量导入'
+        source: 'Bulk Import'
       })
       inserted += 1
     } catch (error) {
-      const message = error instanceof Error ? error.message : '未知错误'
+      const message = error instanceof Error ? error.message : 'Unknown error'
       if (message.includes('UNIQUE')) skipped += 1
-      else errors.push(`第 ${index + 1} 行：${message}`)
+      else errors.push(`Row ${index + 1}: ${message}`)
     }
   })
 

@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 import { buildPrintDocument } from './document'
+import { subjectLabel } from '../../shared/constants'
 import { defaultPrintOptions, PAPER_SIZES } from '../../shared/print'
 import type { PrintDocument, PrintOptions, PrintRequest } from '../../shared/print'
 import { ValidationError } from '../errors'
@@ -124,12 +125,12 @@ function normalizeOptions(input: unknown): PrintOptions {
 }
 
 function normalizeRequest(payload: unknown): PrintRequest {
-  if (payload === null || typeof payload !== 'object') throw new ValidationError('打印参数不合法')
+  if (payload === null || typeof payload !== 'object') throw new ValidationError('Invalid print parameters')
   const raw = payload as Record<string, unknown>
   const userId = Number(raw.userId)
-  if (!Number.isInteger(userId) || userId <= 0) throw new ValidationError('打印参数不合法')
+  if (!Number.isInteger(userId) || userId <= 0) throw new ValidationError('Invalid print parameters')
   const source = raw.source
-  if (source === null || typeof source !== 'object') throw new ValidationError('打印来源不合法')
+  if (source === null || typeof source !== 'object') throw new ValidationError('Invalid print source')
   const kind = String((source as Record<string, unknown>).kind ?? '')
   const allowed = [
     'practice',
@@ -144,7 +145,7 @@ function normalizeRequest(payload: unknown): PrintRequest {
     'oral-card',
     'pinyin-word'
   ]
-  if (!allowed.includes(kind)) throw new ValidationError('打印来源不合法')
+  if (!allowed.includes(kind)) throw new ValidationError('Invalid print source')
   return {
     userId,
     source: source as PrintRequest['source'],
@@ -183,7 +184,7 @@ function openWindow(job: PrintJob, visible: boolean): BrowserWindow {
     minWidth: 720,
     minHeight: 600,
     frame: false,
-    title: '打印预览',
+    title: 'Print Preview',
     autoHideMenuBar: true,
     backgroundColor: '#ffffff',
     webPreferences: {
@@ -217,7 +218,7 @@ function waitReady(job: PrintJob): Promise<void> {
   if (job.ready) return Promise.resolve()
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      reject(new Error('打印页面渲染超时'))
+      reject(new Error('Print page rendering timed out'))
     }, READY_TIMEOUT)
     job.waiters.push(() => {
       clearTimeout(timer)
@@ -230,15 +231,15 @@ function waitReady(job: PrintJob): Promise<void> {
 export async function saveBatch(
   payload: unknown
 ): Promise<{ canceled: boolean; dir?: string; count?: number }> {
-  if (payload === null || typeof payload !== 'object') throw new ValidationError('打印参数不合法')
+  if (payload === null || typeof payload !== 'object') throw new ValidationError('Invalid print parameters')
   const raw = payload as Record<string, unknown>
   const userId = Number(raw.userId)
   const requests = Array.isArray(raw.requests) ? raw.requests : []
   if (!Number.isInteger(userId) || userId <= 0 || requests.length === 0) {
-    throw new ValidationError('打印参数不合法')
+    throw new ValidationError('Invalid print parameters')
   }
   const result = await dialog.showOpenDialog({
-    title: '选择保存文件夹',
+    title: 'Choose a Folder',
     properties: ['openDirectory', 'createDirectory']
   })
   if (result.canceled || !result.filePaths[0]) return { canceled: true }
@@ -252,7 +253,7 @@ export async function saveBatch(
       const pdf = await renderPdf(job, true)
       const file = join(
         dir,
-        defaultFileName(job.document).replace(/\.pdf$/, `_第${index + 1}套.pdf`)
+        defaultFileName(job.document).replace(/\.pdf$/, `_set${index + 1}.pdf`)
       )
       writeFileSync(file, pdf)
       count += 1
@@ -273,7 +274,7 @@ export function markReady(token: string): void {
 
 export function getPayload(token: string): PrintDocument {
   const job = jobs.get(token)
-  if (!job) throw new ValidationError('打印任务已过期，请重新导出')
+  if (!job) throw new ValidationError('The print job expired, please export again')
   return job.document
 }
 
@@ -290,7 +291,7 @@ function pdfOptions(job: PrintJob): Electron.PrintToPDFOptions {
     displayHeaderFooter: pageNumber,
     headerTemplate: '<span></span>',
     footerTemplate: pageNumber
-      ? '<div style="width:100%;text-align:center;font-size:9px;color:#333;font-family:\'Microsoft YaHei\',sans-serif;">第 <span class="pageNumber"></span> 页 共 <span class="totalPages"></span> 页</div>'
+      ? '<div style="width:100%;text-align:center;font-size:9px;color:#333;font-family:\'Microsoft YaHei\',sans-serif;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>'
       : '<span></span>'
   }
 }
@@ -310,7 +311,7 @@ async function renderPdf(job: PrintJob, destroy: boolean): Promise<Buffer> {
 
 function defaultFileName(document: PrintDocument): string {
   const stamp = new Date().toISOString().slice(0, 10)
-  const safe = `${document.meta.grade}年级${document.meta.subject}_${document.title}_${stamp}`
+  const safe = `Grade${document.meta.grade}_${subjectLabel(document.meta.subject)}_${document.title}_${stamp}`
     .replace(/[\\/:*?"<>|]/g, '_')
     .slice(0, 80)
   return `${safe}.pdf`
@@ -336,7 +337,7 @@ function recordJob(job: PrintJob, pdf: Buffer | null): void {
       pages: pdf ? pdfPageCount(pdf) : 0
     })
   } catch (error) {
-    console.error('[print] 记录试卷作品集失败：', error)
+    console.error('[print] Failed to record the paper portfolio:', error)
   }
 }
 
@@ -354,7 +355,7 @@ async function savePdfFile(
     return { canceled: false, path: file }
   }
   const result = await dialog.showSaveDialog({
-    title: '保存 PDF',
+    title: 'Save PDF',
     defaultPath: join(app.getPath('downloads'), defaultFileName(job.document)),
     filters: [{ name: 'PDF', extensions: ['pdf'] }]
   })
@@ -384,7 +385,7 @@ export async function previewRequest(payload: unknown): Promise<{ token: string 
 
 export async function saveJob(token: string): Promise<{ canceled: boolean; path?: string }> {
   const job = jobs.get(token)
-  if (!job) throw new ValidationError('打印任务已过期，请重新导出')
+  if (!job) throw new ValidationError('The print job expired, please export again')
   const pdf = job.pdf ?? (await renderPdf(job, false))
   job.pdf = pdf
   return savePdfFile(job, pdf)
@@ -393,7 +394,7 @@ export async function saveJob(token: string): Promise<{ canceled: boolean; path?
 /** 预览页请求真实 PDF，用于在界面中显示分页边界 */
 export async function previewPdf(token: string): Promise<{ pdf: string }> {
   const job = jobs.get(token)
-  if (!job) throw new ValidationError('打印任务已过期，请重新预览')
+  if (!job) throw new ValidationError('The print job expired, please preview again')
   if (!job.pdf) job.pdf = await renderPdf(job, false)
   return { pdf: job.pdf.toString('base64') }
 }

@@ -26,7 +26,7 @@
             <span class="field-label">{{ t.relay.subject }}</span>
             <Select
               v-model="subjectId"
-              :options="subjects"
+              :options="subjectOptions"
               option-label="name"
               option-value="id"
               :placeholder="t.relay.subjectPlaceholder"
@@ -107,7 +107,7 @@
             </div>
             <p class="card-score num">{{ t.relay.scoreText(item.correctA, item.correctB) }}</p>
             <p class="card-meta">
-              {{ t.relay.historyMeta(item.subjectName, item.grade, item.questionCount) }}
+              {{ t.relay.historyMeta(subjectLabel(item.subjectName), item.grade, item.questionCount) }}
             </p>
             <div class="card-foot">
               <span class="card-time">{{ t.common.formatDateTime(item.createdAt) }}</span>
@@ -129,7 +129,7 @@
         <div class="head-left">
           <Button icon="pi pi-arrow-left" text rounded size="small" @click="backToLobby" />
           <div>
-            <h1 class="match-title">{{ state.match.subjectName }}</h1>
+            <h1 class="match-title">{{ subjectLabel(state.match.subjectName) }}</h1>
             <p class="match-meta">{{ progressText }} · {{ state.match.nameA }} vs {{ state.match.nameB }}</p>
           </div>
         </div>
@@ -260,6 +260,7 @@ import QuestionRenderer from '@/components/question/QuestionRenderer.vue'
 import { contentApi, relayApi, userApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
+import { subjectLabel } from '@shared/constants'
 import type {
   QuestionType,
   RelayMatch,
@@ -273,6 +274,9 @@ const auth = useAuthStore()
 
 const users = ref<User[]>([])
 const subjects = ref<Subject[]>([])
+const subjectOptions = computed(() =>
+  subjects.value.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const matches = ref<RelayMatch[]>([])
 const loading = ref(true)
 const error = ref('')

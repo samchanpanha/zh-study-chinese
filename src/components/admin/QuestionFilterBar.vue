@@ -2,7 +2,7 @@
   <section class="paper-card filter-bar">
     <Select
       v-model="subjectId"
-      :options="subjects"
+      :options="subjectOptions"
       option-label="name"
       option-value="id"
       :placeholder="t.admin.allSubjects"
@@ -42,14 +42,15 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { t } from '@/i18n'
-import { ALL_TYPES, GRADE_LABEL } from '@shared/constants'
+import { ALL_TYPES, GRADE_LABEL, subjectLabel } from '@shared/constants'
 import type { QuestionType, Subject } from '@shared/types'
 
-defineProps<{ subjects: Subject[] }>()
+const props = defineProps<{ subjects: Subject[] }>()
 
 const emit = defineEmits<{
   change: []
@@ -61,6 +62,9 @@ const grade = defineModel<number | null>('grade', { default: null })
 const questionType = defineModel<QuestionType | null>('questionType', { default: null })
 const keyword = defineModel<string>('keyword', { default: '' })
 
+const subjectOptions = computed(() =>
+  props.subjects.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const gradeOptions = [1, 2, 3, 4, 5, 6].map((value) => ({ label: GRADE_LABEL(value), value }))
 const typeOptions = ALL_TYPES.map((value) => ({ label: t.common.questionTypes[value], value }))
 </script>

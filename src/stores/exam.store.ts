@@ -90,7 +90,7 @@ export const useExamStore = defineStore('exam', () => {
   }
 
   async function submit(): Promise<SessionResult> {
-    if (!session.value) throw new Error('考试尚未开始')
+    if (!session.value) throw new Error('Exam has not started')
     clearTimer()
     const durationSec = Math.round((Date.now() - startedAt.value) / 1000)
     const finished = await examApi.submit(session.value.record.userId, session.value.record.id, durationSec)

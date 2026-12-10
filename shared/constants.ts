@@ -1,9 +1,9 @@
 import type { QuestionType, Stage } from './types'
 
 export const STAGE_LABELS: Record<Stage, string> = {
-  primary: '小学',
-  junior: '初中',
-  senior: '高中'
+  primary: 'Primary School',
+  junior: 'Middle School',
+  senior: 'High School'
 }
 
 /**
@@ -29,7 +29,7 @@ export const STAGE_CONFIG: Record<
   }
 > = {
   primary: {
-    name: '小学',
+    name: 'Primary School',
     grades: [1, 2, 3, 4, 5, 6],
     subjectsByGrade: {
       1: ['语文', '数学', '英语'],
@@ -41,7 +41,7 @@ export const STAGE_CONFIG: Record<
     }
   },
   junior: {
-    name: '初中',
+    name: 'Middle School',
     grades: [7, 8, 9],
     subjectsByGrade: {
       7: ['语文', '数学', '英语', '道德与法治', '历史', '地理', '生物'],
@@ -50,7 +50,7 @@ export const STAGE_CONFIG: Record<
     }
   },
   senior: {
-    name: '高中',
+    name: 'High School',
     grades: [10, 11, 12],
     subjectsByGrade: {
       10: ['语文', '数学', '英语', '物理', '化学', '生物', '政治', '历史', '地理'],
@@ -68,36 +68,54 @@ export const SUBJECT_STYLE: Record<string, { icon: string; color: string; soft: 
   英语: { icon: 'pi pi-globe', color: '#2f5d8a', soft: '#e2ebf4' }
 }
 
+/** Subject names in the database stay in Chinese (they are data keys); UI shows English. */
+export const SUBJECT_LABELS: Record<string, string> = {
+  语文: 'Chinese',
+  数学: 'Math',
+  英语: 'English',
+  道德与法治: 'Ethics & Law',
+  历史: 'History',
+  地理: 'Geography',
+  生物: 'Biology',
+  物理: 'Physics',
+  化学: 'Chemistry',
+  政治: 'Politics'
+}
+
+export function subjectLabel(name: string): string {
+  return SUBJECT_LABELS[name] ?? name
+}
+
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
-  single: '单选题',
-  multiple: '多选题',
-  judge: '判断题',
-  fill: '填空题',
-  short_answer: '简答题',
-  cloze: '完形填空',
-  matching: '连线题',
-  sorting: '排序题',
-  calculation: '计算题',
-  pinyin_word: '看拼音写词语'
+  single: 'Single Choice',
+  multiple: 'Multiple Choice',
+  judge: 'True or False',
+  fill: 'Fill in the Blank',
+  short_answer: 'Short Answer',
+  cloze: 'Cloze',
+  matching: 'Matching',
+  sorting: 'Ordering',
+  calculation: 'Calculation',
+  pinyin_word: 'Write Words from Pinyin'
 }
 
 export const QUESTION_TYPE_HINT: Record<QuestionType, string> = {
-  single: '四个选项中选一个',
-  multiple: '可多选',
-  judge: '判断对错',
-  fill: '在空格中填写答案',
-  short_answer: '文字作答，主观题',
-  cloze: '按空位依次填写',
-  matching: '左项与右项配对',
-  sorting: '拖动调整顺序',
-  calculation: '直接填写计算结果',
-  pinyin_word: '根据拼音在格子里写词语'
+  single: 'Choose one of four options',
+  multiple: 'More than one answer',
+  judge: 'Decide whether it is correct',
+  fill: 'Write the answer in the blank',
+  short_answer: 'Answer in your own words',
+  cloze: 'Fill in the blanks in order',
+  matching: 'Pair items on the left with those on the right',
+  sorting: 'Drag to change the order',
+  calculation: 'Write the result of the calculation',
+  pinyin_word: 'Write the word in the grid based on its pinyin'
 }
 
 export const DIFFICULTY_LABELS: Record<number, string> = {
-  1: '简单',
-  2: '中等',
-  3: '困难'
+  1: 'Easy',
+  2: 'Medium',
+  3: 'Hard'
 }
 
 export const ALL_TYPES: QuestionType[] = [
@@ -130,19 +148,19 @@ export const TYPES_BY_SUBJECT: Record<string, QuestionType[]> = {
 }
 
 export const GRADE_LABEL = (grade: number): string => {
-  if (grade <= 6) return `${grade} 年级`
-  const stage = grade <= 9 ? '初中' : '高中'
+  if (grade <= 6) return `Grade ${grade}`
+  const stage = grade <= 9 ? 'Middle' : 'High'
   const local = grade <= 9 ? grade - 6 : grade - 9
-  return `${stage}${local}年级`
+  return `${stage} School Grade ${local}`
 }
 
 /** 成长值等级：只做展示，不附带权限 */
 export const GROWTH_LEVELS: Array<{ min: number; name: string }> = [
-  { min: 0, name: '启蒙' },
-  { min: 100, name: '勤学' },
-  { min: 300, name: '精进' },
-  { min: 700, name: '博学' },
-  { min: 1500, name: '卓越' }
+  { min: 0, name: 'Beginner' },
+  { min: 100, name: 'Diligent' },
+  { min: 300, name: 'Improving' },
+  { min: 700, name: 'Scholar' },
+  { min: 1500, name: 'Excellent' }
 ]
 
 /** 连击倍率：连续答对达到阈值后，答对得分按倍率计算 */
@@ -159,12 +177,12 @@ export function comboMultiplier(streak: number): number {
 
 /** 成就定义：代码、标题、达成条件说明 */
 export const ACHIEVEMENTS: Array<{ code: string; title: string; description: string }> = [
-  { code: 'hundred', title: '百题斩', description: '累计答对 100 题' },
-  { code: 'perfect', title: '满分王', description: '任意一次考试得分率 100%' },
-  { code: 'week7', title: '七日不辍', description: '连续学习 7 天' },
-  { code: 'wrong_clear', title: '错题清零', description: '错题本未掌握数归零' },
-  { code: 'month20', title: '勤学之星', description: '单月学习 20 天以上' },
-  { code: 'all_right20', title: '稳如老狗', description: '单次练习 20 题全对' }
+  { code: 'hundred', title: 'Century', description: 'Answer 100 questions correctly in total' },
+  { code: 'perfect', title: 'Perfect Score', description: 'Get 100% on any exam' },
+  { code: 'week7', title: 'Seven-Day Streak', description: 'Study for 7 days in a row' },
+  { code: 'wrong_clear', title: 'All Cleared', description: 'Bring unmastered mistakes down to zero' },
+  { code: 'month20', title: 'Study Star', description: 'Study on more than 20 days in a month' },
+  { code: 'all_right20', title: 'Rock Solid', description: 'Answer 20 questions in one session with no mistakes' }
 ]
 
 export function achievementTitle(code: string): string {

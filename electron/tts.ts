@@ -26,7 +26,7 @@ async function synthesize(text: string, voice: string, rate: string): Promise<Bu
     const { audioStream } = client.toStream(text, { rate })
     const chunks: Buffer[] = []
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('语音合成超时')), 15000)
+      const timer = setTimeout(() => reject(new Error('Speech synthesis timed out')), 15000)
       const finish = (): void => {
         clearTimeout(timer)
         resolve()
@@ -56,7 +56,7 @@ async function synthesizeWithRetry(text: string, voice: string, rate: string): P
       await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)))
     }
   }
-  throw lastError instanceof Error ? lastError : new Error('语音合成失败')
+  throw lastError instanceof Error ? lastError : new Error('Speech synthesis failed')
 }
 
 export async function synthesizeSpeech(input: {
@@ -64,8 +64,8 @@ export async function synthesizeSpeech(input: {
   lang: string
 }): Promise<SpeechAudio> {
   const text = input.text.trim()
-  if (!text) throw new Error('朗读内容不能为空')
-  if (text.length > MAX_TEXT_LENGTH) throw new Error('朗读内容过长')
+  if (!text) throw new Error('Text to read cannot be empty')
+  if (text.length > MAX_TEXT_LENGTH) throw new Error('Text to read is too long')
 
   if (input.lang === 'en-US') {
     const bundled = findBundledAudio(text)
@@ -73,6 +73,6 @@ export async function synthesizeSpeech(input: {
   }
 
   const audio = await synthesizeWithRetry(text, resolveVoice(input.lang), '-10%')
-  if (audio.length === 0) throw new Error('语音合成失败')
+  if (audio.length === 0) throw new Error('Speech synthesis failed')
   return { audio: audio.toString('base64'), mime: 'audio/mpeg', source: 'edge' }
 }

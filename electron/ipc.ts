@@ -130,7 +130,7 @@ import { ValidationError } from './errors'
 type Payload = Record<string, unknown>
 
 function success<T>(data: T): IpcResponse<T> {
-  return { code: 200, message: '成功', data }
+  return { code: 200, message: 'Success', data }
 }
 
 function failure(code: number, message: string): IpcResponse<never> {
@@ -141,7 +141,7 @@ function validate<T>(schema: ZodType<T>, payload: unknown): T {
   const result = schema.safeParse(payload ?? {})
   if (!result.success) {
     const first = result.error.issues[0]
-    throw new ValidationError(first?.message ?? '参数不合法')
+    throw new ValidationError(first?.message ?? 'Invalid parameters')
   }
   return result.data
 }
@@ -154,15 +154,15 @@ function handle<T>(channel: string, fn: (payload: Payload) => T | Promise<T>): v
       if (error instanceof ValidationError) {
         return failure(400, error.message)
       }
-      const message = error instanceof Error ? error.message : '操作失败'
-      console.error(`[ipc] ${channel} 失败：`, error)
+      const message = error instanceof Error ? error.message : 'Operation failed'
+      console.error(`[ipc] ${channel} failed:`, error)
       return failure(500, message)
     }
   })
 }
 
 function readAnswers(value: unknown): QuizAnswerInput[] {
-  if (!Array.isArray(value)) throw new ValidationError('答案参数不合法')
+  if (!Array.isArray(value)) throw new ValidationError('Invalid answer parameters')
   return value as QuizAnswerInput[]
 }
 
@@ -179,8 +179,8 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.userDelete, (payload) => {
     const id = Number(payload.id)
-    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('用户编号不合法')
-    if (listUsers().length <= 1) throw new ValidationError('至少保留一个用户')
+    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('Invalid user ID')
+    if (listUsers().length <= 1) throw new ValidationError('At least one account must remain')
     deleteUser(id)
     return { deleted: true }
   })
@@ -198,49 +198,49 @@ export function registerIpcHandlers(): void {
   handle(IPC.knowledgeTree, (payload) => {
     const subjectId = Number(payload.subjectId)
     const grade = Number(payload.grade)
-    if (!subjectId || !grade) throw new ValidationError('请选择学科和年级')
+    if (!subjectId || !grade) throw new ValidationError('Please select a subject and grade')
     return listKnowledgeTree(subjectId, grade)
   })
 
   handle(IPC.characterList, (payload) => {
     const grade = Number(payload.grade)
-    if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new ValidationError('年级不合法')
+    if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new ValidationError('Invalid grade')
     return listCharacters(grade)
   })
 
   handle(IPC.characterDetail, (payload) => {
     const detail = getCharacterDetail(String(payload.char ?? '').trim())
-    if (!detail) throw new ValidationError('汉字不存在')
+    if (!detail) throw new ValidationError('Character not found')
     return detail
   })
 
   handle(IPC.characterStrokeData, (payload) => {
     const data = readStrokeData(String(payload.char ?? '').trim())
-    if (!data) throw new ValidationError('暂无笔顺动画数据')
+    if (!data) throw new ValidationError('No stroke animation data available')
     return { data }
   })
 
   handle(IPC.characterExplain, async (payload) => {
     const word = String(payload.word ?? '').trim()
-    if (!word) throw new ValidationError('词语不能为空')
+    if (!word) throw new ValidationError('The word cannot be empty')
     return { text: await explainWord(word) }
   })
 
   handle(IPC.ttsSynthesize, (payload) => {
     const text = String(payload.text ?? '').trim()
-    if (!text) throw new ValidationError('朗读内容不能为空')
-    if (text.length > 400) throw new ValidationError('朗读内容过长')
+    if (!text) throw new ValidationError('Text to read cannot be empty')
+    if (text.length > 400) throw new ValidationError('Text to read is too long')
     if (payload.lang !== 'zh-CN' && payload.lang !== 'en-US') {
-      throw new ValidationError('朗读语言不合法')
+      throw new ValidationError('Invalid reading language')
     }
     return synthesizeSpeech({ text, lang: payload.lang })
   })
 
   handle(IPC.englishWords, (payload) => {
     if (typeof payload.grade !== 'number' || !Number.isInteger(payload.grade)) {
-      throw new ValidationError('年级不合法')
+      throw new ValidationError('Invalid grade')
     }
-    if (payload.grade < 1 || payload.grade > 6) throw new ValidationError('年级不合法')
+    if (payload.grade < 1 || payload.grade > 6) throw new ValidationError('Invalid grade')
     return listEnglishWords(payload.grade)
   })
 
@@ -248,9 +248,9 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.asrTranscribe, (payload) => {
     const audio = String(payload.audio ?? '')
-    if (!audio) throw new ValidationError('录音数据为空')
-    if (audio.length > 2_000_000) throw new ValidationError('录音过长')
-    if (payload.sampleRate !== 16000) throw new ValidationError('采样率不合法')
+    if (!audio) throw new ValidationError('Recording data is empty')
+    if (audio.length > 2_000_000) throw new ValidationError('Recording is too long')
+    if (payload.sampleRate !== 16000) throw new ValidationError('Invalid sample rate')
     return transcribePcm(audio, payload.sampleRate)
   })
 
@@ -262,13 +262,13 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.questionUpdate, (payload) => {
     const id = Number(payload.id)
-    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('题目编号不合法')
+    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('Invalid question ID')
     return updateQuestion(id, validate(questionInputSchema, payload.input) as NewQuestion)
   })
 
   handle(IPC.questionDelete, (payload) => {
     const id = Number(payload.id)
-    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('题目编号不合法')
+    if (!Number.isInteger(id) || id <= 0) throw new ValidationError('Invalid question ID')
     deleteQuestion(id)
     return { deleted: true }
   })
@@ -281,7 +281,7 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.practiceGet, (payload) => {
     const session = getPracticeSession(Number(payload.userId), Number(payload.recordId))
-    if (!session) throw new ValidationError('练习不存在')
+    if (!session) throw new ValidationError('Practice session not found')
     return session
   })
 
@@ -313,7 +313,7 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.practiceResult, (payload) => {
     const result = getPracticeResult(Number(payload.userId), Number(payload.recordId))
-    if (!result) throw new ValidationError('练习结果不存在')
+    if (!result) throw new ValidationError('Practice result not found')
     return result
   })
 
@@ -326,7 +326,7 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.examGet, (payload) => {
     const session = getExamSession(Number(payload.userId), Number(payload.recordId))
-    if (!session) throw new ValidationError('考试不存在')
+    if (!session) throw new ValidationError('Exam not found')
     return session
   })
 
@@ -346,7 +346,7 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.examResult, (payload) => {
     const result = getExamResult(Number(payload.userId), Number(payload.recordId))
-    if (!result) throw new ValidationError('考试结果不存在')
+    if (!result) throw new ValidationError('Exam result not found')
     return result
   })
 
@@ -357,7 +357,7 @@ export function registerIpcHandlers(): void {
   handle(IPC.wrongMaster, (payload) => {
     const id = Number(payload.id)
     const userId = Number(payload.userId)
-    if (!id || !userId) throw new ValidationError('参数不合法')
+    if (!id || !userId) throw new ValidationError('Invalid parameters')
     setMastered(userId, id, Boolean(payload.mastered))
     return { updated: true }
   })
@@ -365,7 +365,7 @@ export function registerIpcHandlers(): void {
   handle(IPC.wrongRemove, (payload) => {
     const id = Number(payload.id)
     const userId = Number(payload.userId)
-    if (!id || !userId) throw new ValidationError('参数不合法')
+    if (!id || !userId) throw new ValidationError('Invalid parameters')
     removeWrong(userId, id)
     return { deleted: true }
   })
@@ -388,13 +388,13 @@ export function registerIpcHandlers(): void {
 
   handle(IPC.incentiveDailyAnswer, (payload) => {
     const userId = Number(payload.userId)
-    if (!userId) throw new ValidationError('参数不合法')
+    if (!userId) throw new ValidationError('Invalid parameters')
     return answerDailyChallenge(userId, payload.answer)
   })
 
   handle(IPC.incentiveCalendar, (payload) => {
     const month = String(payload.month ?? '')
-    if (!/^\d{4}-\d{2}$/.test(month)) throw new ValidationError('月份格式应为 YYYY-MM')
+    if (!/^\d{4}-\d{2}$/.test(month)) throw new ValidationError('Month format should be YYYY-MM')
     return calendar(Number(payload.userId), month)
   })
 
@@ -407,8 +407,8 @@ export function registerIpcHandlers(): void {
   handle(IPC.goalSet, (payload) => {
     const userId = Number(payload.userId)
     const kind = String(payload.kind)
-    if (!userId) throw new ValidationError('参数不合法')
-    if (kind !== 'count' && kind !== 'accuracy') throw new ValidationError('目标类型不合法')
+    if (!userId) throw new ValidationError('Invalid parameters')
+    if (kind !== 'count' && kind !== 'accuracy') throw new ValidationError('Invalid goal type')
     return setWeeklyGoal(userId, kind, Number(payload.target))
   })
 

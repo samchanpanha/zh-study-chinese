@@ -6,16 +6,16 @@ release/
 .trae-html-share-packages/
 *.log
 
-# 题库源数据，不随开源仓库分发
+# Question bank source data, not distributed with the open-source repo
 datasets/
 
-# sqlite 临时文件
+# SQLite temporary files
 *.db-shm
 *.db-wal
 
-# 首次运行自动下载的语音识别模型
+# Speech recognition model downloaded automatically on first run
 build/asr/
 
-# 系统临时文件
+# System temporary files
 .DS_Store
 Thumbs.db

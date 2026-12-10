@@ -7,7 +7,7 @@ const MAXIMIZE_CHANGE_EVENT = 'window:maximize-change'
 contextBridge.exposeInMainWorld('studyAPI', {
   invoke: (channel: string, payload?: unknown) => {
     if (!IPC_CHANNELS.includes(channel)) {
-      return Promise.resolve({ code: 403, message: '非法的调用通道' })
+      return Promise.resolve({ code: 403, message: 'Invalid invocation channel' })
     }
     return ipcRenderer.invoke(channel, payload)
   },

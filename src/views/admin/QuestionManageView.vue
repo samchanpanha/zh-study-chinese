@@ -153,7 +153,7 @@ import QuestionEditorDialog from '@/components/admin/QuestionEditorDialog.vue'
 import QuestionFilterBar from '@/components/admin/QuestionFilterBar.vue'
 import { contentApi, questionApi } from '@/api'
 import { t } from '@/i18n'
-import { GRADE_LABEL } from '@shared/constants'
+import { GRADE_LABEL, subjectLabel } from '@shared/constants'
 import type { Question, QuestionType, Subject } from '@shared/types'
 
 type TagSeverity = 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'contrast'
@@ -193,7 +193,7 @@ function fail(detail: string): void {
 }
 
 function subjectName(id: number): string {
-  return subjects.value.find((item) => item.id === id)?.name ?? '—'
+  return subjectLabel(subjects.value.find((item) => item.id === id)?.name ?? '') || '—'
 }
 
 function difficultySeverity(value: number): TagSeverity {

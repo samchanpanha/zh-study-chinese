@@ -149,7 +149,7 @@ function pickSnapshotRows(paperId: number): SnapshotRow[] {
 export function startExam(userId: number, paperId: number): ExamSession {
   const db = getDb()
   const paper = getPaper(paperId)
-  if (!paper) throw new Error('试卷不存在')
+  if (!paper) throw new Error('Paper not found')
 
   const existing = db
     .prepare(
@@ -159,7 +159,7 @@ export function startExam(userId: number, paperId: number): ExamSession {
 
   if (existing) {
     const examPaper = getExamPaper(existing.id)
-    if (!examPaper) throw new Error('试卷不存在')
+    if (!examPaper) throw new Error('Paper not found')
     return {
       record: mapExamRecord(existing),
       paper: examPaper,
@@ -196,7 +196,7 @@ export function startExam(userId: number, paperId: number): ExamSession {
 
   const recordId = create()
   const examPaper = getExamPaper(recordId)
-  if (!examPaper) throw new Error('试卷不存在')
+  if (!examPaper) throw new Error('Paper not found')
 
   return {
     record: mapExamRecord(
@@ -226,7 +226,7 @@ export function answerExamQuestion(input: {
   const record = getDb()
     .prepare("SELECT id FROM exam_record WHERE id = ? AND user_id = ? AND status = 'doing'")
     .get(input.recordId, input.userId) as { id: number } | undefined
-  if (!record) throw new Error('考试不存在或已结束')
+  if (!record) throw new Error('Exam not found or already finished')
 
   upsertAnswer({
     userId: input.userId,
@@ -245,10 +245,10 @@ export function submitExam(recordId: number, userId: number, durationSec: number
   const record = db
     .prepare("SELECT * FROM exam_record WHERE id = ? AND user_id = ? AND status = 'doing'")
     .get(recordId, userId) as ExamRow | undefined
-  if (!record) throw new Error('考试不存在或已结束')
+  if (!record) throw new Error('Exam not found or already finished')
 
   const paper = getExamPaper(recordId)
-  if (!paper) throw new Error('试卷不存在')
+  if (!paper) throw new Error('Paper not found')
 
   const answers = new Map<number, AnswerRecord>(
     getAnswers('exam', recordId).map((item) => [item.questionId, item])
@@ -304,7 +304,7 @@ export function getExamResult(userId: number, recordId: number): SessionResult |
     .get(recordId, userId) as ExamRow | undefined
   if (!row) return null
   const paper = getExamPaper(recordId)
-  return buildResult('exam', recordId, paper?.title ?? '考试', row.duration_sec)
+  return buildResult('exam', recordId, paper?.title ?? 'Exam', row.duration_sec)
 }
 
 export function listExamHistory(userId: number, limit = 20): HistoryItem[] {

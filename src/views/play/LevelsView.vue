@@ -23,7 +23,7 @@
           @click="selectSubject(item.id)"
         >
           <i :class="item.icon" />
-          {{ item.name }}
+          {{ subjectLabel(item.name) }}
         </button>
       </div>
 
@@ -128,6 +128,7 @@ import QuizRunner from '@/components/quiz/QuizRunner.vue'
 import { contentApi, levelApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
+import { subjectLabel } from '@shared/constants'
 import type { LevelNode, LevelOutcome, LevelQuiz, QuizAnswerInput, Subject } from '@shared/types'
 
 type Stage = 'map' | 'quiz' | 'result'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// 统一中文错误提示，避免 zod 默认英文直接透传到界面
+// Consistent error messages so the UI never shows raw zod defaults
 z.config(z.locales.zhCN())
 
 export const questionTypeSchema = z.enum([
@@ -19,12 +19,12 @@ export const questionTypeSchema = z.enum([
 export const stageSchema = z.enum(['primary', 'junior', 'senior'])
 
 export const userCreateSchema = z.object({
-  name: z.string().trim().min(1, '请填写姓名').max(20, '姓名不能超过 20 个字'),
+  name: z.string().trim().min(1, 'Please enter a name').max(20, 'Name cannot exceed 20 characters'),
   grade: z.number().int().min(1).max(12),
   stage: stageSchema.optional(),
   pin: z
     .string()
-    .regex(/^\d{4,6}$/, 'PIN 码应为 4-6 位数字')
+    .regex(/^\d{4,6}$/, 'PIN must be 4-6 digits')
     .nullable()
     .optional(),
   role: z.enum(['student', 'parent', 'teacher']).optional()
@@ -38,7 +38,7 @@ export const userUpdateSchema = z.object({
     stage: stageSchema.optional(),
     pin: z
       .string()
-      .regex(/^\d{4,6}$/, 'PIN 码应为 4-6 位数字')
+      .regex(/^\d{4,6}$/, 'PIN must be 4-6 digits')
       .nullable()
       .optional(),
     avatar: z.string().nullable().optional()
@@ -54,7 +54,7 @@ export const practiceConfigSchema = z.object({
   userId: z.number().int().positive(),
   subjectId: z.number().int().positive(),
   grade: z.number().int().min(1).max(12),
-  types: z.array(questionTypeSchema).min(1, '至少选择一种题型'),
+  types: z.array(questionTypeSchema).min(1, 'Select at least one question type'),
   difficulties: z.array(z.number().int().min(1).max(3)),
   count: z.number().int().min(1).max(100),
   knowledgeIds: z.array(z.number().int().positive()).optional(),
@@ -121,7 +121,7 @@ export const questionInputSchema = z.object({
   knowledgeId: z.number().int().positive().nullable().optional(),
   type: questionTypeSchema,
   difficulty: z.number().int().min(1).max(3),
-  stem: z.string().trim().min(1, '题干不能为空'),
+  stem: z.string().trim().min(1, 'Question text cannot be empty'),
   options: z.unknown().optional(),
   answer: z.unknown(),
   solution: z.string().nullable().optional(),
@@ -139,12 +139,12 @@ export const wrongFilterSchema = z.object({
 })
 
 export const importPreviewSchema = z.object({
-  raw: z.string().min(1, '文件内容为空'),
+  raw: z.string().min(1, 'File content is empty'),
   fileName: z.string().min(1)
 })
 
 export const importCommitSchema = z.object({
-  raw: z.string().min(1, '文件内容为空'),
+  raw: z.string().min(1, 'File content is empty'),
   fileName: z.string().min(1)
 })
 
@@ -241,9 +241,9 @@ const printSourceSchema = z.discriminatedUnion('kind', [
     kind: z.literal('custom'),
     subjectId: z.number().int().positive(),
     grade: z.number().int().min(1).max(6),
-    types: z.array(questionTypeSchema).min(1, '至少选择一种题型').max(12),
+    types: z.array(questionTypeSchema).min(1, 'Select at least one question type').max(12),
     params: z.record(z.string(), z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-    count: z.number().int().min(1, '题量至少 1 题').max(200, '题量最多 200 题'),
+    count: z.number().int().min(1, 'At least 1 question').max(200, 'At most 200 questions'),
     knowledgeIds: z.array(z.number().int().positive()).optional(),
     difficulties: z.array(z.number().int().min(1).max(3)).optional()
   }),
@@ -284,15 +284,15 @@ export const printRequestSchema = z.object({
 export const printGenerateSchema = z.object({
   subjectId: z.number().int().positive(),
   grade: z.number().int().min(1).max(6),
-  types: z.array(questionTypeSchema).min(1, '至少选择一种题型').max(12),
+  types: z.array(questionTypeSchema).min(1, 'Select at least one question type').max(12),
   params: z.record(z.string(), z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-  count: z.number().int().min(1, '题量至少 1 题').max(200, '题量最多 200 题'),
+  count: z.number().int().min(1, 'At least 1 question').max(200, 'At most 200 questions'),
   knowledgeIds: z.array(z.number().int().positive()).optional(),
   difficulties: z.array(z.number().int().min(1).max(3)).optional()
 })
 
 export const printTokenSchema = z.object({
-  token: z.string().min(1, '打印任务无效')
+  token: z.string().min(1, 'Invalid print job')
 })
 
 export const printTemplateIdSchema = z.object({
@@ -302,10 +302,10 @@ export const printTemplateIdSchema = z.object({
 
 export const printTemplateSaveSchema = z.object({
   userId: z.number().int().positive(),
-  name: z.string().trim().min(1, '请填写模板名称').max(60, '模板名称不能超过 60 个字'),
+  name: z.string().trim().min(1, 'Please enter a template name').max(60, 'Template name cannot exceed 60 characters'),
   subjectId: z.number().int().positive(),
   grade: z.number().int().min(1).max(6),
-  payload: z.string().min(1, '模板内容为空').max(512 * 1024, '模板内容过大，请减少题目数量')
+  payload: z.string().min(1, 'Template content is empty').max(512 * 1024, 'Template content is too large; reduce the number of questions')
 })
 
 export const printTemplateListSchema = z.object({

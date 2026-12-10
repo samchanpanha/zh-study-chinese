@@ -143,7 +143,7 @@
                 <span class="stroke-glyph">{{ stroke.glyph || stroke.name }}</span>
                 <span class="stroke-name">{{ stroke.name }}</span>
                 <span v-if="stroke.type" class="stroke-type">
-                  {{ stroke.type }}<template v-if="stroke.foldCount"> · {{ stroke.foldCount }} 折</template>
+                  {{ stroke.type }}<template v-if="stroke.foldCount"> · {{ stroke.foldCount }} folds</template>
                 </span>
               </div>
             </div>

@@ -15,7 +15,7 @@
             <span class="field-label">{{ t.practice.subject }}</span>
             <Select
               v-model="subjectId"
-              :options="subjects"
+              :options="subjectOptions"
               option-label="name"
               option-value="id"
               :placeholder="t.practice.choosePlaceholder"
@@ -174,7 +174,7 @@ import { contentApi, questionApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePracticeStore } from '@/stores/practice.store'
 import { t } from '@/i18n'
-import { ALL_TYPES, STAGE_CONFIG } from '@shared/constants'
+import { ALL_TYPES, STAGE_CONFIG, subjectLabel } from '@shared/constants'
 import { QUESTION_PARAMS } from '@shared/question-params'
 import type { CustomPracticeConfig, QuestionType, Subject } from '@shared/types'
 
@@ -196,6 +196,9 @@ const initialSubjectName = computed(() => {
 })
 
 const subjects = ref<Subject[]>([])
+const subjectOptions = computed(() =>
+  subjects.value.map((item) => ({ id: item.id, name: subjectLabel(item.name) }))
+)
 const subjectId = ref<number | null>(null)
 const grade = ref<number>(auth.currentUser?.grade ?? 1)
 const knowledgeOptions = ref<{ label: string; value: number }[]>([])
@@ -334,7 +337,7 @@ const visibleTypes = computed<QuestionType[]>(() =>
   subjectTypes.value.filter((type) => (typeCounts.value[type] ?? 0) > 0)
 )
 const summarySubject = computed(
-  () => subjects.value.find((item) => item.id === subjectId.value)?.name ?? '—'
+  () => subjectLabel(subjects.value.find((item) => item.id === subjectId.value)?.name ?? '') || '—'
 )
 const modeLabel = computed(() =>
   customConfig.value

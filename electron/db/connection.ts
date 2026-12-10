@@ -8,7 +8,7 @@ let db: Database.Database | null = null
 let bankPath = ''
 
 export function getDb(): Database.Database {
-  if (!db) throw new Error('数据库尚未初始化')
+  if (!db) throw new Error('Database is not initialized')
   return db
 }
 
@@ -152,9 +152,9 @@ function migratePracticePapers(bankFile: string, userFile: string): void {
     copy()
     bank.close()
     user.close()
-    if (copied > 0) console.log(`[db] 已迁移 ${copied} 份练习卷到用户库`)
+    if (copied > 0) console.log(`[db] Migrated ${copied} practice papers to the user database`)
   } catch (error) {
-    console.warn('[db] 练习卷迁移失败，跳过', error)
+    console.warn('[db] Practice paper migration failed, skipping', error)
   }
 }
 
@@ -204,7 +204,7 @@ function migrateLegacy(target: Database.Database): void {
   drop()
   target.exec(USER_SCHEMA)
   target.exec('PRAGMA foreign_keys = ON')
-  console.log(`[db] 已从旧版单库结构迁移（原版本 ${legacy.join(',') || '无'}），题库改由 bank.db 提供`)
+  console.log(`[db] Migrated from the legacy single-database layout (previous version ${legacy.join(',') || 'none'}); the question bank now comes from bank.db`)
 }
 
 export function isFreshDatabase(): boolean {

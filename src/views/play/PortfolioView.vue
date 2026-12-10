@@ -46,7 +46,7 @@
           </div>
           <div v-for="item in items" :key="item.id" class="history-row">
             <span class="history-title" :title="item.title">{{ item.title }}</span>
-            <span>{{ item.subjectName || t.portfolio.unknown }}</span>
+            <span>{{ subjectLabel(item.subjectName) || t.portfolio.unknown }}</span>
             <span>{{ item.grade === null ? t.portfolio.unknown : t.portfolio.gradeText(item.grade) }}</span>
             <span class="num">{{ t.portfolio.questionCount(item.questionCount) }}</span>
             <span class="num">
@@ -101,6 +101,7 @@ import Button from 'primevue/button'
 import { portfolioApi } from '@/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { t } from '@/i18n'
+import { subjectLabel } from '@shared/constants'
 import type { PrintHistoryItem } from '@shared/types'
 
 const PAGE_SIZE = 10
